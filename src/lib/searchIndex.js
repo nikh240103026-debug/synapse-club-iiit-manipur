@@ -1,0 +1,40 @@
+import team from '../data/team.json';
+import events from '../data/hackathondata.json';
+import leaderboard from '../data/leaderboard.json';
+import resources from '../data/resources.json';
+import { sessions, formatDate } from './schedule';
+import { NAV, hasLink } from './links';
+
+const entries = [
+  ...NAV.map((p) => ({ kind: 'Page', title: p.label, detail: '', to: p.to })),
+  { kind: 'Page', title: 'Neural lab', detail: 'Train a network in your browser', to: '/#lab' },
+  { kind: 'Page', title: 'Past event winners', detail: 'Hackathons and competitions', to: '/leaderboard?tab=past-winners' },
+  ...Object.entries(events).map(([slug, e]) => ({
+    kind: 'Event', title: e.name, detail: e.date, to: `/leaderboard/${slug}`,
+    extra: e.winners.map((w) => w.name).join(' '),
+  })),
+  ...sessions.map((s) => ({
+    kind: 'Session', title: s.title, detail: formatDate(s.date), to: `/calendar?session=${s.id}`, extra: s.track,
+  })),
+  ...team.core
+    .filter((m) => m.name !== '--')
+    .map((m) => ({ kind: 'Team', title: m.name, detail: m.role, to: '/team' })),
+  ...team.legacy.map((m) => ({
+    kind: 'Alumni', title: m.name, detail: [m.role, m.session].filter(Boolean).join(', '), to: '/team#legacy',
+  })),
+  ...leaderboard.weekly.map((m) => ({
+    kind: 'Ranking', title: m.name, detail: `#${m.rank} this week, ${m.points} XP`, to: '/leaderboard',
+  })),
+  ...resources.learning
+    .filter((r) => hasLink(r.link))
+    .map((r) => ({ kind: 'Resource', title: r.title, detail: r.type, to: r.link })),
+].map((e) => ({ ...e, haystack: `${e.title} ${e.detail} ${e.kind} ${e.extra ?? ''}`.toLowerCase() }));
+
+export const search = (query) => {
+  const words = query.toLowerCase().split(/\s+/).filter(Boolean);
+  if (!words.length) return entries.filter((e) => e.kind === 'Page');
+  return entries
+    .filter((e) => words.every((w) => e.haystack.includes(w)))
+    .sort((a, b) => b.title.toLowerCase().startsWith(words[0]) - a.title.toLowerCase().startsWith(words[0]))
+    .slice(0, 12);
+};
