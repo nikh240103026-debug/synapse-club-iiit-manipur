@@ -1,0 +1,157 @@
+{
+  "checklist": [
+    "A link that works without setup",
+    "A simple baseline to beat",
+    "Results on unseen data",
+    "The cases where it fails",
+    "A README a stranger can follow"
+  ],
+  "projects": [
+    {
+      "title": "Read Meitei Mayek handwriting",
+      "level": "Starter",
+      "build": "Train an image classifier on 5,000+ handwritten characters collected across three districts of Manipur.",
+      "proof": "Accuracy per character, and a page where visitors draw one.",
+      "skills": [
+        "Computer vision",
+        "PyTorch"
+      ],
+      "start": "Meetei Mayek dataset",
+      "link": "https://data.mendeley.com/datasets/3337bdvx3v/8"
+    },
+    {
+      "title": "Explain a prediction",
+      "level": "Starter",
+      "build": "Take a tabular model, such as exam results or loan risk, and explain single decisions with SHAP.",
+      "proof": "One case where the explanation exposed a flaw in the model.",
+      "skills": [
+        "Explainable AI",
+        "scikit-learn"
+      ],
+      "start": "SHAP library",
+      "link": "https://github.com/shap/shap"
+    },
+    {
+      "title": "Job market tracker",
+      "level": "Starter",
+      "build": "Collect postings where the site allows it, store them in SQL and chart how skill demand moves.",
+      "proof": "A chart that updates itself every week.",
+      "skills": [
+        "SQL",
+        "Data analysis",
+        "CI/CD"
+      ],
+      "start": "SQLBolt",
+      "link": "https://sqlbolt.com/"
+    },
+    {
+      "title": "Campus handbook assistant",
+      "level": "Intermediate",
+      "build": "Answer questions about institute rules using retrieval, and cite the exact paragraph every time.",
+      "proof": "A 50-question test set with scores before and after each change.",
+      "skills": [
+        "RAG",
+        "Evaluation"
+      ],
+      "start": "Ragas evaluation toolkit",
+      "link": "https://github.com/explodinggradients/ragas"
+    },
+    {
+      "title": "Manipuri translation tester",
+      "level": "Intermediate",
+      "build": "Test an open translation model on everyday Manipuri, in Meitei and Bengali scripts, and group its errors.",
+      "proof": "An error report checked by native speakers.",
+      "skills": [
+        "NLP",
+        "Evaluation"
+      ],
+      "start": "IndicTrans2",
+      "link": "https://github.com/AI4Bharat/IndicTrans2"
+    },
+    {
+      "title": "Tune a small model for one job",
+      "level": "Intermediate",
+      "build": "Fine-tune a small open model with LoRA so it does one narrow task well.",
+      "proof": "A fair comparison with the same model using only a good prompt.",
+      "skills": [
+        "Fine-tuning",
+        "LLMs"
+      ],
+      "start": "Hugging Face PEFT",
+      "link": "https://huggingface.co/docs/peft/index"
+    },
+    {
+      "title": "Tools for an AI assistant",
+      "level": "Intermediate",
+      "build": "Build an MCP server that lets assistants use a club service, such as the calendar or the leaderboard.",
+      "proof": "A recording of an assistant using it, and tests for bad input.",
+      "skills": [
+        "Agents",
+        "APIs"
+      ],
+      "start": "Model Context Protocol",
+      "link": "https://modelcontextprotocol.io/"
+    },
+    {
+      "title": "Offline AI on a cheap phone",
+      "level": "Intermediate",
+      "build": "Shrink a vision model until it runs without internet on a low-cost phone.",
+      "proof": "A table of size, speed and accuracy at each step.",
+      "skills": [
+        "Edge AI",
+        "Quantisation"
+      ],
+      "start": "Google LiteRT",
+      "link": "https://ai.google.dev/edge/litert"
+    },
+    {
+      "title": "Wildlife camera assistant",
+      "level": "Intermediate",
+      "build": "Detect animals in camera trap photos and choose which ones an expert should check.",
+      "proof": "Fewer expert checks for the same quality of result.",
+      "skills": [
+        "Computer vision",
+        "Active learning"
+      ],
+      "start": "LILA image datasets",
+      "link": "https://lila.science/"
+    },
+    {
+      "title": "A language model from scratch",
+      "level": "Advanced",
+      "build": "Write the tokenizer, attention and training loop, then train on a small text collection.",
+      "proof": "Loss curves, samples over time and what each change bought you.",
+      "skills": [
+        "Transformers",
+        "PyTorch"
+      ],
+      "start": "nanoGPT",
+      "link": "https://github.com/karpathy/nanoGPT"
+    },
+    {
+      "title": "Look inside a transformer",
+      "level": "Advanced",
+      "build": "Find the part of a small model that handles one behaviour, then switch it off and see what breaks.",
+      "proof": "A before and after experiment that others can rerun.",
+      "skills": [
+        "Interpretability",
+        "Research"
+      ],
+      "start": "TransformerLens",
+      "link": "https://github.com/TransformerLensOrg/TransformerLens"
+    },
+    {
+      "title": "An agent that fixes bugs",
+      "level": "Advanced",
+      "build": "Give an agent a repository, an issue and a test suite, then measure how often it really solves the issue.",
+      "proof": "Success rate, cost per fix and a list of failure types.",
+      "skills": [
+        "Agents",
+        "Evaluation",
+        "Docker"
+      ],
+      "start": "SWE-bench",
+      "link": "https://www.swebench.com/"
+    }
+  ]
+}
