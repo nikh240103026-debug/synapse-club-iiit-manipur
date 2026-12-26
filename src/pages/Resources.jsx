@@ -5,8 +5,10 @@ import PaperShelf from '../components/PaperShelf';
 import ProjectIdeas from '../components/ProjectIdeas';
 import SkillDemand from '../components/SkillDemand';
 import SmartLink from '../components/SmartLink';
-import resources from '../data/resources.json';
 import { hasLink } from '../lib/links';
+import { content } from '../lib/content';
+
+const { resources } = content;
 
 /** Notes without a link are not published yet, so they stay hidden. */
 const notes = resources.sessionNotes.filter((n) => hasLink(n.link));

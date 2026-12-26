@@ -1,8 +1,9 @@
 import { useEffect, useState } from 'react';
 import { Link, NavLink } from 'react-router-dom';
-import { Menu, Search, UserRound, X } from 'lucide-react';
+import { Menu, Search, ShieldCheck, UserRound, X } from 'lucide-react';
 import Logo from './Logo';
 import CommandPalette from './CommandPalette';
+import { useAccess } from '../lib/access';
 import { NAV, STUDENT_NAV } from '../lib/links';
 import { REGIONS } from '../lib/regions';
 
@@ -13,6 +14,8 @@ const toneOf = (to) => (to === STUDENT_NAV.to ? STUDENTS : REGIONS[to.slice(1)] 
 const Navbar = () => {
   const [menuOpen, setMenuOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
+  const { signedIn, team, unread } = useAccess();
+  const profile = signedIn ? { to: '/profile', label: unread ? `My profile, ${unread} unread` : 'My profile' } : { to: STUDENT_NAV.to, label: 'Student profiles' };
 
   useEffect(() => {
     const onKey = (e) => {
@@ -64,17 +67,32 @@ const Navbar = () => {
             <span className="hidden text-sm md:inline lg:hidden xl:inline">Search</span>
             <kbd className="hidden whitespace-nowrap font-sans text-sm text-muted xl:inline">Ctrl K</kbd>
           </button>
+          {team?.level > 0 && (
+            <NavLink
+              to="/admin"
+              onClick={() => setMenuOpen(false)}
+              aria-label="Admin panel"
+              title="Admin panel"
+              className={({ isActive }) =>
+                `flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-2xl font-semibold transition-colors xl:px-4 ${isActive ? 'bg-ink text-white' : 'hover:bg-line md:bg-surface'}`
+              }
+            >
+              <ShieldCheck size={18} />
+              <span className="hidden text-sm xl:inline">Admin</span>
+            </NavLink>
+          )}
           <NavLink
-            to={STUDENT_NAV.to}
+            to={profile.to}
             onClick={() => setMenuOpen(false)}
-            aria-label="Student profiles"
-            title="Student profiles"
+            aria-label={profile.label}
+            title={profile.label}
             className={({ isActive }) =>
-              `flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-2xl font-semibold transition-colors xl:px-4 ${isActive ? 'bg-sun' : 'hover:bg-line md:bg-surface'}`
+              `relative flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-2xl font-semibold transition-colors xl:px-4 ${isActive ? 'bg-sun' : 'hover:bg-line md:bg-surface'}`
             }
           >
             <UserRound size={18} />
-            <span className="hidden text-sm xl:inline">Students</span>
+            <span className="hidden text-sm xl:inline">{signedIn ? 'Profile' : 'Students'}</span>
+            {unread > 0 && <span className="absolute -right-1 -top-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-cobalt px-1 text-xs font-bold text-white" aria-hidden="true">{unread}</span>}
           </NavLink>
           <button
             type="button"

@@ -15,6 +15,7 @@ const CalendarPage = lazy(() => import('./pages/CalendarPage'));
 const Students = lazy(() => import('./pages/Students'));
 const StudentPage = lazy(() => import('./pages/StudentPage'));
 const Profile = lazy(() => import('./pages/Profile'));
+const Admin = lazy(() => import('./pages/Admin'));
 const Privacy = lazy(() => import('./pages/Privacy'));
 const NotFound = lazy(() => import('./pages/NotFound'));
 
@@ -40,6 +41,7 @@ const App = () => (
               <Route path="/students" element={<Students />} />
               <Route path="/students/:handle" element={<StudentPage />} />
               <Route path="/profile" element={<Profile />} />
+              <Route path="/admin/*" element={<Admin />} />
               <Route path="/privacy" element={<Privacy />} />
               <Route path="*" element={<NotFound />} />
             </Routes>

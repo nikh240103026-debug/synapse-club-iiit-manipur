@@ -4,8 +4,11 @@ import { ArrowLeft, Trophy } from 'lucide-react';
 import Lightbox from '../components/Lightbox';
 import PageHeader from '../components/PageHeader';
 import NotFound from './NotFound';
-import events from '../data/hackathondata.json';
 import { sized } from '../lib/images';
+import { participantsOf } from '../lib/links';
+import { content } from '../lib/content';
+
+const { events } = content;
 
 const PLACES = { 1: 'Champion', 2: '2nd place', 3: '3rd place' };
 const HEIGHTS = { 1: 'md:pt-10 md:pb-24', 2: 'md:pt-8 md:pb-14', 3: 'md:pt-8 md:pb-8' };
@@ -24,7 +27,6 @@ const HackathonDetails = () => {
   const event = Object.hasOwn(events, slug) ? events[slug] : null;
   if (!event) return <NotFound title="We don’t have a page for that event" to="/leaderboard?tab=past-winners" action="See past events" />;
 
-  const participants = typeof event.participants === 'number' ? `${event.participants} participants` : event.participants.toLowerCase();
   const photos = event.images.map((src, i) => ({
     src: sized(src, 1600),
     alt: `${event.name}, photo ${i + 1}`,
@@ -35,7 +37,7 @@ const HackathonDetails = () => {
   return (
     <>
       <PageHeader title={event.name} region="events">
-        <p>{event.date}, {event.location.toLowerCase() === 'offline' ? 'on campus' : event.location}, {participants}</p>
+        <p>{event.date}, {event.location.toLowerCase() === 'offline' ? 'on campus' : event.location}, {participantsOf(event)}</p>
         <Link to="/leaderboard?tab=past-winners" className="link mt-4">
           <ArrowLeft size={18} /> Back to past events
         </Link>
@@ -43,6 +45,7 @@ const HackathonDetails = () => {
 
       <section className="wrap py-16 md:py-24">
         <h2 className="h2">Hall of fame</h2>
+        {!event.winners.length && <p className="mt-4 text-lg text-muted">Winners will be listed here after the event.</p>}
         <ol className={`mt-10 grid gap-4 md:items-end ${event.winners.length > 1 ? 'md:grid-cols-3' : 'max-w-xl'}`}>
           {event.winners.map((w) => (
             <li

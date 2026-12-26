@@ -18,6 +18,14 @@
   <body>
     <div id="root"></div>
     <noscript>SYNAPSE is the Artificial Intelligence Wing of IIIT Senapati, Manipur. Please enable JavaScript to view this site.</noscript>
+    <script>
+      // Starts downloading published content while the app loads. See src/lib/content.js.
+      window.siteContent = fetch('%VITE_SUPABASE_URL%/rest/v1/rpc/site_content', {
+        method: 'POST',
+        headers: { apikey: '%VITE_SUPABASE_PUBLISHABLE_KEY%', 'content-type': 'application/json' },
+        body: '{}',
+      }).then((r) => (r.ok ? r.json() : null)).catch(() => null);
+    </script>
     <script type="module" src="/src/main.jsx"></script>
   </body>
 </html>

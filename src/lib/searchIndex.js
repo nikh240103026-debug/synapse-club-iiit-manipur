@@ -1,13 +1,9 @@
-import team from '../data/team.json';
-import events from '../data/hackathondata.json';
-import leaderboard from '../data/leaderboard.json';
-import resources from '../data/resources.json';
-import skills from '../data/skills.json';
-import projects from '../data/projects.json';
-import papers from '../data/papers.json';
 import { sessions, formatDate } from './schedule';
 import { NAV, STUDENT_NAV, hasLink } from './links';
 import { programmes, linkOf } from './programmes';
+import { content } from './content';
+
+const { team, events, leaderboard, resources, skills, projects, papers } = content;
 
 const entries = [
   ...NAV.map((p) => ({ kind: 'Page', title: p.label, detail: '', to: p.to })),

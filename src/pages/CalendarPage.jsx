@@ -10,6 +10,7 @@ import {
 
 const DAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
 const DOT = { intro: 'bg-sun', python: 'bg-cobalt', 'ai-ml': 'bg-coral', 'case-study': 'bg-mint' };
+const dotOf = (category) => DOT[category] ?? 'bg-pink';
 const byDate = Object.fromEntries(sessions.map((s) => [s.date, s]));
 const monthName = (key, opts = { month: 'long', year: 'numeric' }) =>
   new Intl.DateTimeFormat('en-GB', { ...opts, timeZone: 'UTC' }).format(Date.UTC(Math.floor(key / 12), key % 12, 1));
@@ -104,7 +105,7 @@ const Month = ({ month, setMonth, selected, onSelect }) => {
               className={`${base} text-left transition-colors ${selected === s.id ? 'bg-coral' : 'bg-line hover:bg-edge/40'}`}
             >
               {number}
-              <span className={`h-2.5 w-2.5 rounded-full ${selected === s.id ? 'bg-ink' : DOT[s.category]}`} />
+              <span className={`h-2.5 w-2.5 rounded-full ${selected === s.id ? 'bg-ink' : dotOf(s.category)}`} />
               <span className="hidden w-full text-sm font-medium leading-tight [overflow-wrap:anywhere] md:line-clamp-3">{s.title}</span>
             </button>
           );
@@ -189,7 +190,7 @@ const CalendarPage = () => {
               <li key={s.id} className="grid gap-x-8 gap-y-1 border-t border-line py-6 lg:grid-cols-[11rem_minmax(0,1fr)_9rem_13rem] lg:items-baseline">
                 <span className="text-muted">{formatDate(s.date)}</span>
                 <span className="text-xl font-semibold">{s.title}</span>
-                <span className="flex items-center gap-2 text-muted"><span className={`h-2.5 w-2.5 rounded-full ${DOT[s.category]}`} />{s.track}</span>
+                <span className="flex items-center gap-2 text-muted"><span className={`h-2.5 w-2.5 rounded-full ${dotOf(s.category)}`} />{s.track}</span>
                 <span className="text-muted lg:text-right">{s.time}</span>
               </li>
             ))}

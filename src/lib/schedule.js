@@ -1,7 +1,9 @@
-import data from '../data/schedule.json';
+import { content } from './content';
+
+const { schedule: data } = content;
 
 const DAY = 86400000;
-const at = (date, time) => new Date(`${date}T${time}:00${data.timezone}`);
+const at = (date, time) => new Date(`${date}T${time}:00+05:30`);
 // Calendar days are handled as UTC midnights so they never shift with the visitor's timezone.
 export const dayUTC = (iso) => Date.parse(`${iso}T00:00:00Z`);
 export const isoOf = (ms) => new Date(ms).toISOString().slice(0, 10);

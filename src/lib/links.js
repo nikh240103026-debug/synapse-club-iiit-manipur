@@ -1,14 +1,13 @@
+import { content } from './content';
+
 /** "#" is used in the data files as "not provided yet". */
 export const hasLink = (url) => Boolean(url) && url !== '#';
 export const isExternal = (url) => /^https?:/.test(url);
 
 /** People listed under Contact in the footer. */
-export const CONTACTS = [
-  { name: 'Nikhil Raj', role: 'Senior Member', email: 'nikh240103026@iiitmanipur.ac.in', linkedin: 'https://www.linkedin.com/in/nikhil-raj-bb8676320' },
-  { name: 'Saurabh Sati', role: 'Senior Member', email: 'saur240103024@iiitmanipur.ac.in', linkedin: 'https://www.linkedin.com/in/saurabh-sati-709b09313/' },
-];
-export const LINKEDIN_URL = 'https://www.linkedin.com/in/synapse-iiitm-b57800290/';
-export const NOTES_URL = 'https://github.com/PhoenixSO/Synapse_Notes';
+export const CONTACTS = content.site.contacts;
+export const LINKEDIN_URL = content.site.linkedin;
+export const NOTES_URL = content.site.notes;
 
 /** Pages reached from the profile button, the mobile menu, the footer and search. */
 export const STUDENT_NAV = { to: '/students', label: 'Students' };
@@ -21,3 +20,7 @@ export const NAV = [
   { to: '/calendar', label: 'Calendar' },
   { to: '/team', label: 'Team' },
 ];
+
+/** Event data holds a number, or words such as "28 TEAMS". */
+export const participantsOf = (event) =>
+  (/^\d+$/.test(event.participants) ? `${event.participants} participants` : `${event.participants}`.toLowerCase());

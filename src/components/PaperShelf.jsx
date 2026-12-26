@@ -1,7 +1,9 @@
 import { useState } from 'react';
 import { ArrowUpRight, Search } from 'lucide-react';
 import SmartLink from './SmartLink';
-import papers from '../data/papers.json';
+import { content } from '../lib/content';
+
+const { papers } = content;
 
 const TOPICS = [...new Set(papers.map((p) => p.topic))];
 

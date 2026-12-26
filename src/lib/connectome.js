@@ -1,10 +1,10 @@
-import team from '../data/team.json';
-import events from '../data/hackathondata.json';
-import leaderboard from '../data/leaderboard.json';
 import { sessions, formatDate } from './schedule';
 import { NOTES_URL } from './links';
 import { programmes, linkOf } from './programmes';
 import { REGIONS } from './regions';
+import { content } from './content';
+
+const { team, events, leaderboard } = content;
 
 export const SIZE = 860;
 const C = SIZE / 2;
@@ -15,7 +15,7 @@ const GAP = 4; // degrees between regions
 const top = Math.max(...leaderboard.weekly.map((m) => m.points), 1);
 
 // weight (0 to 1) sets the length of a node's bar.
-const content = {
+const groups = {
   team: team.core
     .filter((m) => m.name !== '--')
     .map((m) => ({ title: m.name, detail: m.role, to: '/team', weight: 0.8 })),
@@ -32,7 +32,7 @@ const content = {
     { title: 'Neural lab', detail: 'Train a network', to: '/#lab', weight: 0.8 },
   ],
   events: Object.entries(events).map(([slug, e]) => ({
-    title: e.name, detail: `${e.date}, won by ${e.winners[0].name}`, to: `/leaderboard/${slug}`, weight: 1,
+    title: e.name, detail: e.winners.length ? `${e.date}, won by ${e.winners[0].name}` : e.date, to: `/leaderboard/${slug}`, weight: 1,
   })),
   leaderboard: leaderboard.weekly.slice(0, 10).map((m) => ({
     title: m.name, detail: `#${m.rank} this week, ${m.points} XP`, to: '/leaderboard', weight: m.points / top,
@@ -50,14 +50,14 @@ const sweep = (r, from, to) => {
 };
 
 const ids = Object.keys(REGIONS);
-const units = ids.reduce((sum, id) => sum + content[id].length * SHARE[id], 0);
+const units = ids.reduce((sum, id) => sum + groups[id].length * SHARE[id], 0);
 const pitch = (360 - GAP * ids.length) / units;
 
 export const regions = [];
 export const nodes = [];
-let angle = (-content.team.length * SHARE.team * pitch) / 2; // team is centred at the top
+let angle = (-groups.team.length * SHARE.team * pitch) / 2; // team is centred at the top
 for (const id of ids) {
-  const width = content[id].length * SHARE[id] * pitch;
+  const width = groups[id].length * SHARE[id] * pitch;
   const mid = angle + width / 2;
   const flip = mid > 95 && mid < 265; // keep lower labels upright
   regions.push({
@@ -67,7 +67,7 @@ for (const id of ids) {
     band: sweep(BAND, angle, angle + width),
     labelPath: flip ? sweep(BAND + 34, angle + width + 12, angle - 12) : sweep(BAND + 20, angle - 12, angle + width + 12),
   });
-  content[id].forEach((item, i) => {
+  groups[id].forEach((item, i) => {
     const deg = angle + (i + 0.5) * SHARE[id] * pitch;
     const [x, y] = at(RING, deg);
     nodes.push({

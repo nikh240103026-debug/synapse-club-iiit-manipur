@@ -2,13 +2,13 @@ import PageHeader from '../components/PageHeader';
 import { CONTACTS } from '../lib/links';
 
 /** Keep this in step with supabase/schema.sql, api/sync.js and the services the site uses. */
-const UPDATED = '26 December 2026';
+const UPDATED = '27 December 2026';
 
 const SECTIONS = [
   {
     title: 'If you only visit',
     points: [
-      'You can read the site without an account. It has no ads and no analytics.',
+      'You can read the site without an account. It has no ads, and it does not record which pages you open.',
       'Vercel hosts the site and Cloudinary serves some of its photos. Like any web host, they receive your IP address and browser type.',
     ],
   },
@@ -19,6 +19,8 @@ const SECTIONS = [
       'From GitHub, if you connect it: your username, account ID, name, email address and profile picture link.',
       'From you: your branch, graduation year, a short bio and the projects you add.',
       'Counted by the site: your commits per day in those projects, and which skill tests you took, when, and your scores.',
+      'While you are signed in: which pages of this site you open, how often and when. This is removed after 180 days.',
+      'Messages between you and the team, and notes the team keeps about your account.',
       'For security, the sign-in service also records your IP address, browser type and sign-in times.',
     ],
   },
@@ -26,6 +28,7 @@ const SECTIONS = [
     title: 'How it is used',
     points: [
       'Only to sign you in, check that you are from the college, and work out your milestones, level and profile strength.',
+      'The team uses it to support students, answer messages and see how the site is used.',
       'It is not sold, used for ads or used to train AI models.',
     ],
   },
@@ -35,7 +38,8 @@ const SECTIONS = [
       'Your profile is private until you turn on “Show my profile to everyone”.',
       'A public profile shows your name, branch, year, bio, GitHub username, projects, commit activity, best test scores and level to anyone on the internet. You can turn it off at any time.',
       'Your email address is never shown on your profile.',
-      'The club members who run the site can see stored data when they need to maintain it.',
+      'SYNAPSE team members who have been given access can see what is stored about you, including your email, activity and test results. They can correct your details, hide your profile, or suspend or delete your account.',
+      'If the club gives you a designation, a public profile shows it.',
     ],
   },
   {
@@ -49,7 +53,9 @@ const SECTIONS = [
   {
     title: 'Deleting it',
     points: [
-      'Your data is kept until you delete it. Choose “Delete my profile” at the bottom of your profile page. This removes your account, projects, badges and test scores straight away, and cannot be undone.',
+      'Your data is kept until you delete it. Choose “Delete my profile” at the bottom of your profile page. This removes your account, projects, badges, messages and test scores straight away, and cannot be undone.',
+      'The team’s activity log keeps a record of changes made to accounts, with the email address and the date, so that misuse can be traced.',
+      'If your account is suspended, write to us to have it deleted.',
       'Service logs may keep technical records for a short time after that.',
       'You can also remove SYNAPSE IIITM from the connected apps in your Google and GitHub account settings.',
     ],

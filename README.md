@@ -11,7 +11,9 @@ npm run build     # output in dist/, deployed by Vercel on every push to main
 
 ## Updating content
 
-Everything editable lives in `src/data`. Use `"#"` or `null` for links you don't have yet; the site hides them.
+The easiest way is the admin panel at `/admin`: see [docs/ADMIN.md](docs/ADMIN.md). Once a part has been published there, that version is shown and its file below is only the fallback. To use the file again, open the part's version history and choose **Use the built-in version**.
+
+The built-in content lives in `src/data`. Use `"#"` or `null` for links you don't have yet; the site hides them.
 
 | File | What it controls |
 | --- | --- |
@@ -24,6 +26,7 @@ Everything editable lives in `src/data`. Use `"#"` or `null` for links you don't
 | `resources.json` | Session notes (add a `link` to make one downloadable), external links, free courses, and the research section. |
 | `skills.json` | Skill demand figures, with sources. Update `survey`, `stats` and `checked` together, about every six months. |
 | `projects.json` | Project ideas by level, and the sharing checklist. |
+| `site.json` | Home headline, contacts, club links, current team year and the featured event. |
 | `papers.json` | The paper shelf. A new `topic` adds a filter by itself. |
 
 ### Team photos
@@ -36,6 +39,7 @@ College sign-in, GitHub milestones, skill tests and profile strength. They need 
 
 ## How the visuals work
 
+- `src/lib/content.js`: loads what was published from the admin panel before the pages start, and falls back to the files. `src/lib/contentSchema.js` describes and checks every part.
 - `src/lib/connectome.js`: the circular map of the club. It is built from the data files, so new people, sessions and events appear by themselves.
 - `src/lib/regions.js`: the colour of each section. The same colours are listed in `src/index.css`.
 - `src/lib/mlp.js`: the network trained live in the home page lab. `src/lib/labCanvas.js` draws it.

@@ -10,26 +10,28 @@ import SmartLink from '../components/SmartLink';
 import SpikeTrain from '../components/SpikeTrain';
 import { nextSession, formatDate, todayISO, sessions, planningNote } from '../lib/schedule';
 import { sized } from '../lib/images';
-import { hasLink, NOTES_URL } from '../lib/links';
-import announcements from '../data/announcements.json';
-import leaderboard from '../data/leaderboard.json';
-import events from '../data/hackathondata.json';
-import team from '../data/team.json';
+import { hasLink, NOTES_URL, participantsOf } from '../lib/links';
+import { content } from '../lib/content';
+
+const { announcements, leaderboard, events, team, site } = content;
 
 const PRIORITY = { high: 'bg-coral', medium: 'bg-sun', low: 'bg-sky' };
 const crew = team.core.filter((m) => m.name !== '--');
-const featured = events['24-AI'];
-const others = leaderboard.contests.filter((c) => c.slug !== '24-AI').reverse();
+const featuredSlug = events[site.featuredEvent]?.images.length ? site.featuredEvent : Object.keys(events).find((slug) => events[slug].images.length);
+const featured = events[featuredSlug];
+// The built-in event has a photo of the full hall, which suits the large tile better than its first photo.
+const hero = featured && (featuredSlug === '24-AI' && featured.images[5] ? featured.images[5] : featured.images[0]);
+const others = leaderboard.contests.filter((c) => c.slug !== featuredSlug).reverse();
+const winnerLine = (winner) => (winner?.toUpperCase() === 'UPCOMING' ? 'Coming up' : `Won by ${winner}`);
 
 const Hero = () => (
   <section className="wrap grid items-center gap-x-6 gap-y-8 pb-10 pt-8 lg:min-h-[min(calc(100dvh-5rem),56rem)] lg:grid-cols-[1fr_1.12fr] lg:py-4">
     <div className="animate-rise">
       <h1 className="font-display text-[clamp(3.75rem,9.2vw,8.75rem)] font-extrabold leading-[0.88] tracking-[-0.04em]">
-        Build the future
+        {site.headline}
       </h1>
       <p className="mt-8 max-w-md text-xl leading-snug text-muted">
-        We are <strong className="font-bold text-ink">SYNAPSE</strong>. The central nervous system of AI innovation on
-        campus. Join us to learn, compete, and deploy.
+        We are <strong className="font-bold text-ink">SYNAPSE</strong>. {site.intro}
       </p>
       <div className="mt-8 flex flex-wrap gap-3">
         <Link to="/resources" className="btn btn-main">Start learning <ChevronRight size={18} /></Link>
@@ -55,6 +57,7 @@ const Broadcasts = () => (
   <section className="tile flex flex-col bg-surface lg:col-span-5">
     <h2 className="h2">System broadcasts</h2>
     <ul className="mt-auto pt-8">
+      {!announcements.length && <li className="border-t border-line pt-5 text-muted">Nothing new right now.</li>}
       {announcements.map((item) => {
         const past = item.on && item.on < todayISO();
         return (
@@ -107,18 +110,18 @@ const TopThree = () => (
 );
 
 const FeaturedEvent = () => (
-  <Link to="/leaderboard/24-AI" className="group relative block min-h-[24rem] overflow-hidden rounded-[2rem] lg:col-span-7">
+  <Link to={`/leaderboard/${featuredSlug}`} className="group relative block min-h-[24rem] overflow-hidden rounded-[2rem] lg:col-span-7">
     <img
-      src={sized(featured.images[5], 1400)}
-      alt="A full hall of participants at the 24-Hours AI Hackathon, facing a speaker on stage"
+      src={sized(hero, 1400)}
+      alt={`${featured.name}, photo`}
       loading="lazy"
       className="absolute inset-0 h-full w-full object-cover"
     />
     <span className="absolute inset-x-3 bottom-3 flex items-end justify-between gap-4 rounded-3xl bg-mint p-6 transition-colors group-hover:bg-paper">
       <span>
-        <span className="block">{featured.date}, {featured.participants.toLowerCase()}</span>
+        <span className="block">{featured.date}, {participantsOf(featured)}</span>
         <span className="h2 mt-1 block">{featured.name}</span>
-        <span className="mt-1.5 block font-semibold">Won by {featured.winners[0].name}</span>
+        {featured.winners.length > 0 && <span className="mt-1.5 block font-semibold">Won by {featured.winners[0].name}</span>}
       </span>
       <ArrowUpRight size={34} className="shrink-0" aria-hidden="true" />
     </span>
@@ -130,11 +133,11 @@ const OtherEvents = () => (
     <h2 className="h2">Where members compete</h2>
     <ul className="mt-8 grid gap-x-8 sm:grid-cols-2">
       {others.map((c) => (
-        <li key={c.slug} className="border-t-2 border-ink">
-          <Link to={`/leaderboard/${c.slug}`} className="block py-5 hover:underline">
+        <li key={c.slug || c.name} className="border-t-2 border-ink">
+          <Link to={events[c.slug] ? `/leaderboard/${c.slug}` : '/leaderboard?tab=past-winners'} className="block py-5 hover:underline">
             <span className="block">{c.date}</span>
             <span className="h3 mt-1 block">{c.name}</span>
-            <span className="mt-1 block">Won by {c.winner}</span>
+            <span className="mt-1 block">{winnerLine(c.winner)}</span>
           </Link>
         </li>
       ))}
@@ -187,7 +190,7 @@ const Home = () => (
         <Broadcasts />
         <Season />
         <TopThree />
-        <FeaturedEvent />
+        {featured && <FeaturedEvent />}
         <OtherEvents />
         <Library />
       </div>

@@ -2,8 +2,10 @@ import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Github, RefreshCw } from 'lucide-react';
 import { call, connectGitHub, syncGitHub } from '../../lib/supabase';
-import ideas from '../../data/projects.json';
 import { Activity, Project } from './ProfileCard';
+import { content } from '../../lib/content';
+
+const { projects: ideas } = content;
 
 const field = 'mt-1 block min-h-13 w-full rounded-2xl border-2 border-ink bg-white px-4';
 

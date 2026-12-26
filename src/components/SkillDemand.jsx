@@ -1,6 +1,8 @@
 import { ArrowUpRight } from 'lucide-react';
 import SmartLink from './SmartLink';
-import data from '../data/skills.json';
+import { content } from '../lib/content';
+
+const { skills: data } = content;
 
 const top = Math.max(...data.skills.map((s) => s.share));
 

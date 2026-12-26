@@ -60,5 +60,5 @@ To change the rules, edit `private.milestones` and `private.card` in `supabase/s
 
 - New commits are counted when a student opens their dashboard (at most once an hour) or presses the button (at most once every five minutes). GitHub links a commit to an account by email, so the email in `git config user.email` must be added to the student's GitHub account.
 - Profiles are private until the student ticks "Show my profile to everyone". Emails are never shown.
-- Students can delete their profile and all its data themselves. To remove someone, delete the user in Supabase under **Authentication, Users**.
+- Students can delete their profile and all its data themselves. The team can edit, suspend or delete accounts from the admin panel: see [ADMIN.md](ADMIN.md).
 - Free Supabase projects pause after a period without use. Restore a paused project from its dashboard.

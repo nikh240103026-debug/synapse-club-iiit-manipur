@@ -3,9 +3,10 @@ import { Link, useSearchParams } from 'react-router-dom';
 import { ArrowRight, Trophy } from 'lucide-react';
 import PageHeader from '../components/PageHeader';
 import LeaderboardTable from '../components/LeaderboardTable';
-import leaderboard from '../data/leaderboard.json';
-import events from '../data/hackathondata.json';
 import { sized } from '../lib/images';
+import { content } from '../lib/content';
+
+const { leaderboard, events } = content;
 
 const PERIODS = { weekly: 'Weekly', monthly: 'Monthly' };
 
@@ -52,7 +53,7 @@ const PastWinners = () => (
         );
         const layout = 'grid gap-4 py-8 md:grid-cols-[9rem_1fr_16rem_2rem] md:items-center md:gap-8';
         return (
-          <li key={c.slug ?? c.name} className="border-t border-line">
+          <li key={c.slug || c.name} className="border-t border-line">
             {events[c.slug] ? <Link to={`/leaderboard/${c.slug}`} className={`group ${layout}`}>{body}</Link> : <div className={layout}>{body}</div>}
           </li>
         );

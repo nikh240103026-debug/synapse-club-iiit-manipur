@@ -4,7 +4,9 @@ import ExplainDemo from '../components/ExplainDemo';
 import PageHeader from '../components/PageHeader';
 import ProgrammeList from '../components/ProgrammeList';
 import { programmes, pointRules } from '../lib/programmes';
-import leaderboard from '../data/leaderboard.json';
+import { content } from '../lib/content';
+
+const { leaderboard } = content;
 
 const xai = programmes.find((p) => p.id === 'xai-spotlight');
 const points = programmes.find((p) => p.id === 'points');

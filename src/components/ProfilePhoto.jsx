@@ -18,8 +18,8 @@ const settle = (e) => {
 const ProfilePhoto = ({ member, className = '', children }) => (
   <span className={`profile ${className}`} onPointerMove={tilt} onPointerLeave={settle}>
     <span className="profile-card">
-      {member.portrait ? (
-        <img src={member.portrait} alt="" width="480" height="480" loading="lazy" />
+      {member.portrait || member.image ? (
+        <img src={member.portrait || member.image} alt="" width="480" height="480" loading="lazy" />
       ) : (
         <span aria-hidden="true" className="flex h-full items-center justify-center font-display text-2xl font-bold text-cobalt">
           {member.name.charAt(0)}

@@ -1,7 +1,10 @@
 import { useEffect } from 'react';
 import { useLocation } from 'react-router-dom';
-import events from '../data/hackathondata.json';
+import { refreshAccess, track } from '../lib/access';
 import { NAV, STUDENT_NAV } from '../lib/links';
+import { content } from '../lib/content';
+
+const { events } = content;
 
 const SITE = 'SYNAPSE | AI-ML-DS Club, IIIT Manipur';
 
@@ -11,6 +14,7 @@ const titleFor = (pathname) => {
   const slug = pathname.match(/^\/leaderboard\/([^/]+)/)?.[1];
   const name = slug ? events[slug]?.name : PAGES.find((n) => n.to === pathname)?.label;
   if (pathname === '/') return SITE;
+  if (pathname.startsWith('/admin')) return 'Admin | SYNAPSE';
   if (pathname.startsWith('/students/')) return 'Student profile | SYNAPSE';
   return `${name ?? 'Page not found'} | SYNAPSE`;
 };
@@ -21,7 +25,10 @@ const RouteEffects = () => {
 
   useEffect(() => {
     document.title = titleFor(pathname);
+    track(pathname);
   }, [pathname]);
+
+  useEffect(() => { refreshAccess(); }, []);
 
   useEffect(() => {
     if (!hash) {

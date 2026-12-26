@@ -9,7 +9,10 @@ export const Strength = ({ student }) => {
     <section className="tile bg-ink text-white">
       <div className="grid gap-10 lg:grid-cols-[1.2fr_1fr] lg:items-end">
         <div>
-          <LevelTag strength={student.strength} className="text-lg" />
+          <p className="flex flex-wrap gap-2">
+            <LevelTag strength={student.strength} className="text-lg" />
+            {student.designation && <span className="rounded-xl bg-white px-3 py-1 text-lg font-semibold text-ink">{student.designation}, SYNAPSE</span>}
+          </p>
           <h1 className="h1 mt-5 break-words text-[clamp(2.5rem,6vw,5rem)]">{student.name}</h1>
           <p className="mt-4 text-lg text-white/85">
             {[student.branch, student.batch && `Class of ${student.batch}`].filter(Boolean).join(', ')}

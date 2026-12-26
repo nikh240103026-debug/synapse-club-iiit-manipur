@@ -1,4 +1,6 @@
-import data from '../data/programmes.json';
+import { content } from './content';
+
+const { programmes: data } = content;
 
 /** Drafts (published: false) stay out of the site until the club confirms them. */
 export const programmes = data.programmes.filter((p) => p.published);

@@ -1,10 +1,13 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { useSearchParams } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
+import Messages from '../components/student/Messages';
 import Projects from '../components/student/Projects';
 import { Strength } from '../components/student/ProfileCard';
 import Settings from '../components/student/Settings';
 import SignIn from '../components/student/SignIn';
 import SkillTests from '../components/student/SkillTests';
+import { refreshAccess, useAccess } from '../lib/access';
+import { ACCESS_LEVELS } from '../lib/admin';
 import { call, configured, supabase, syncGitHub } from '../lib/supabase';
 
 const HOUR = 3600000;
@@ -20,6 +23,7 @@ const reasonFor = (params) => {
 
 const Dashboard = ({ student, reload }) => {
   const checked = useRef(false);
+  const { team } = useAccess();
   const stale = student.github && student.projects.length > 0
     && (!student.syncedAt || new Date() - new Date(student.syncedAt) > HOUR);
 
@@ -32,9 +36,16 @@ const Dashboard = ({ student, reload }) => {
 
   return (
     <div className="mx-auto max-w-[86rem] space-y-3 px-2 pt-2 sm:px-3">
+      {team?.level > 0 && (
+        <section className="tile flex flex-wrap items-center justify-between gap-5 bg-sun py-6">
+          <p className="text-lg"><strong>{team.designation}</strong>, {ACCESS_LEVELS[team.level].name.toLowerCase()} access</p>
+          <Link to="/admin" className="btn btn-dark">Open the admin panel</Link>
+        </section>
+      )}
       <Strength student={student} />
       <section className="tile bg-mint"><Projects student={student} onChange={reload} /></section>
       <section className="tile bg-sun"><SkillTests tests={student.tests} nextTest={student.nextTest} onChange={reload} /></section>
+      <Messages />
       <section className="tile"><Settings student={student} onChange={reload} /></section>
     </div>
   );
@@ -52,6 +63,10 @@ const Profile = () => {
     const { data } = supabase.auth.onAuthStateChange((_event, session) => setUserId(session?.user.id ?? null));
     return () => data.subscription.unsubscribe();
   }, []);
+
+  useEffect(() => {
+    if (userId !== undefined) refreshAccess();
+  }, [userId]);
 
   const reload = useCallback(async () => {
     try {

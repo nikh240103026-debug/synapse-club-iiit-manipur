@@ -1,12 +1,14 @@
 import { useState } from 'react';
 import { ArrowUpRight, Check } from 'lucide-react';
 import SmartLink from './SmartLink';
-import data from '../data/projects.json';
+import { content } from '../lib/content';
+
+const { projects: data } = content;
 
 const LEVELS = [...new Set(data.projects.map((p) => p.level)), 'All'];
 
 const ProjectIdeas = () => {
-  const [level, setLevel] = useState('Starter');
+  const [level, setLevel] = useState(LEVELS[0]);
   const shown = data.projects.filter((p) => level === 'All' || p.level === level);
   return (
     <>

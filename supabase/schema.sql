@@ -1,4 +1,4 @@
--- SYNAPSE student profiles. Run once in the Supabase SQL editor; it is safe to run again.
+-- SYNAPSE student profiles and admin panel. Run in the Supabase SQL editor; it is safe to run again after every change.
 -- All tables live in "private", which the web API cannot reach. The site only calls the functions at the end.
 
 create schema if not exists private;
@@ -15,6 +15,10 @@ create table if not exists private.profiles (
   synced_at timestamptz,
   created_at timestamptz not null default now()
 );
+
+alter table private.profiles add column if not exists seen_at timestamptz;
+alter table private.profiles add column if not exists suspended_at timestamptz;
+alter table private.profiles add column if not exists suspended_reason text;
 
 create table if not exists private.projects (
   id uuid primary key default gen_random_uuid(),
@@ -53,7 +57,19 @@ create table if not exists private.attempts (
 );
 create index if not exists attempts_user on private.attempts (user_id, skill, started_at desc);
 
+-- People with a designation. Kept by email, so someone can be added before they first sign in.
+-- level: 0 designation only, 1 viewer, 2 editor, 3 admin, 4 owner (everything, whatever "access" says).
+create table if not exists private.staff (
+  email text primary key check (email = lower(email)),
+  designation text not null check (char_length(designation) between 1 and 60),
+  level int not null check (level between 0 and 4),
+  access text[] not null default '{}',
+  added_by text,
+  updated_at timestamptz not null default now()
+);
+
 alter table private.profiles enable row level security;
+alter table private.staff enable row level security;
 alter table private.projects enable row level security;
 alter table private.activity enable row level security;
 alter table private.skill_questions enable row level security;
@@ -79,10 +95,20 @@ drop trigger if exists only_college_accounts on auth.users;
 create trigger only_college_accounts before insert or update of email on auth.users
   for each row execute function private.only_college_accounts();
 
+-- The designation and access of a person, or nulls. Only a verified college Google sign-in counts.
+create or replace function private.staff_of(p_user uuid) returns private.staff
+language sql stable security definer set search_path = '' as $$
+  select s from auth.users u join private.staff s on s.email = lower(u.email)
+  where u.id = p_user and u.email_confirmed_at is not null
+    and exists (select 1 from auth.identities i
+      where i.user_id = u.id and i.provider = 'google' and lower(i.identity_data ->> 'email') = s.email)
+    and not exists (select 1 from private.profiles p where p.id = u.id and p.suspended_at is not null);
+$$;
+
 -- The signed-in student. Creates the profile on first use.
 create or replace function private.me() returns uuid
 language plpgsql security definer set search_path = '' as $$
-declare u record;
+declare u record; v_reason text;
 begin
   select id, email, raw_user_meta_data as meta into u from auth.users
     where id = auth.uid() and email_confirmed_at is not null;
@@ -92,6 +118,10 @@ begin
   insert into private.profiles (id, name)
     values (u.id, left(coalesce(nullif(trim(u.meta ->> 'full_name'), ''), 'Student'), 60))
     on conflict (id) do nothing;
+  select coalesce(suspended_reason, '') into v_reason from private.profiles where id = u.id and suspended_at is not null;
+  if found then
+    raise exception 'Your account is suspended. % Contact the club if you think this is a mistake.', v_reason;
+  end if;
   return u.id;
 end $$;
 
@@ -148,6 +178,7 @@ begin
 
   return jsonb_build_object(
     'handle', p.handle, 'name', p.name, 'branch', p.branch, 'batch', p.batch, 'bio', p.bio,
+    'designation', (private.staff_of(p_user)).designation,
     'github', v_login, 'projects', v_projects, 'tests', v_tests, 'days', v_days,
     'milestones', v_milestones, 'counted', v_counted,
     'strength', s_projects + s_tests + s_commits,
@@ -261,12 +292,12 @@ create or replace function public.public_students() returns jsonb
 language sql stable security definer set search_path = '' as $$
   select coalesce(jsonb_agg(c order by (c ->> 'strength')::int desc, c ->> 'name'), '[]') from (
     select private.card(id) - 'projects' - 'days' - 'tests' - 'bio' as c
-    from private.profiles where is_public limit 300) s;
+    from private.profiles where is_public and suspended_at is null limit 300) s;
 $$;
 
 create or replace function public.public_student(p_handle text) returns jsonb
 language sql stable security definer set search_path = '' as $$
-  select private.card(id) from private.profiles where handle = p_handle and is_public;
+  select private.card(id) from private.profiles where handle = p_handle and is_public and suspended_at is null;
 $$;
 
 -- Functions for the site's own server (api/sync.js) ------------------------------------------------
@@ -279,6 +310,9 @@ begin
   select i.provider_id, i.identity_data ->> 'user_name' into v_id, v_login
     from auth.identities i where i.user_id = p_user and i.provider = 'github' limit 1;
   if v_id is null then return jsonb_build_object('error', 'Connect your GitHub account first.'); end if;
+  if exists (select 1 from private.profiles where id = p_user and suspended_at is not null) then
+    return jsonb_build_object('error', 'Your account is suspended.');
+  end if;
   update private.profiles set synced_at = now()
     where id = p_user and (synced_at is null or synced_at < now() - interval '5 minutes');
   if not found then return jsonb_build_object('error', 'Already up to date. Try again in five minutes.'); end if;
@@ -320,3 +354,521 @@ grant execute on function public.my_dashboard(), public.save_profile(text, text,
   public.submit_test(uuid, int[]), public.delete_my_account() to authenticated;
 grant execute on function public.public_students(), public.public_student(text) to anon, authenticated;
 grant execute on function public.sync_targets(uuid), public.save_sync(uuid, jsonb) to service_role;
+
+-- ================================================================================================
+-- Admin panel. Every function below checks the caller's access itself, so hiding a button in the
+-- browser is never what keeps someone out.
+-- ================================================================================================
+
+-- The first owner. Only added while there is no owner, so running this file again changes nothing.
+insert into private.staff (email, designation, level, added_by)
+  select 'nikh240103026@iiitmanipur.ac.in', 'Academic Head', 4, 'setup'
+  where not exists (select 1 from private.staff where level = 4)
+  on conflict (email) do update set level = 4;
+
+-- Pages opened by signed-in students, counted per day. Visitors without an account are never recorded.
+create table if not exists private.visits (
+  user_id uuid not null references private.profiles (id) on delete cascade,
+  day date not null,
+  page text not null,
+  views int not null default 1,
+  last_at timestamptz not null default now(),
+  primary key (user_id, day, page)
+);
+create index if not exists visits_day on private.visits (day);
+
+-- One conversation per student, between them and the team.
+create table if not exists private.messages (
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid not null references private.profiles (id) on delete cascade,
+  from_team boolean not null,
+  sender text, -- shown to the student, such as "Asha, President"
+  is_group boolean not null default false, -- sent to several students at once
+  body text not null check (char_length(body) between 1 and 2000),
+  sent_at timestamptz not null default now(),
+  read_at timestamptz
+);
+create index if not exists messages_user on private.messages (user_id, sent_at desc);
+
+create table if not exists private.notes (
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid not null references private.profiles (id) on delete cascade,
+  author text not null,
+  body text not null check (char_length(body) between 1 and 1000),
+  added_at timestamptz not null default now()
+);
+
+-- Website content published from the panel. The highest version is live; null means "use the built-in file".
+create table if not exists private.content (
+  key text not null check (key in ('site', 'announcements', 'schedule', 'leaderboard', 'events', 'team',
+    'programmes', 'resources', 'skills', 'projects', 'papers')),
+  version int not null,
+  value jsonb,
+  saved_by text not null,
+  saved_at timestamptz not null default now(),
+  primary key (key, version)
+);
+
+-- What the team did. Nothing in the panel can edit or clear it.
+create table if not exists private.audit (
+  id bigint generated always as identity primary key,
+  at timestamptz not null default now(),
+  actor text not null,
+  action text not null,
+  target text,
+  target_id uuid,
+  detail text
+);
+create index if not exists audit_target on private.audit (target_id);
+
+alter table private.visits enable row level security;
+alter table private.messages enable row level security;
+alter table private.notes enable row level security;
+alter table private.content enable row level security;
+alter table private.audit enable row level security;
+
+create or replace function private.today() returns date
+language sql stable set search_path = '' as $$ select (now() at time zone 'Asia/Kolkata')::date; $$;
+
+create or replace function private.all_access() returns text[]
+language sql immutable set search_path = '' as $$
+  select array['students.view', 'students.edit', 'students.delete', 'messages', 'calendar', 'content', 'team', 'log'];
+$$;
+
+-- The caller's team record. Stops anyone without the given access.
+create or replace function private.need(p_access text default null) returns private.staff
+language plpgsql security definer set search_path = '' as $$
+declare s private.staff;
+begin
+  select * into s from private.staff_of(private.me());
+  if s.level = 4 then s.access := private.all_access(); end if;
+  if s.email is null or s.level < 1 or (p_access is not null and not p_access = any (s.access)) then
+    raise exception 'You do not have access to this.';
+  end if;
+  return s;
+end $$;
+
+create or replace function private.log(s private.staff, p_action text, p_target text, p_id uuid default null, p_detail text default null)
+returns void language sql security definer set search_path = '' as $$
+  insert into private.audit (actor, action, target, target_id, detail) values (s.email, p_action, p_target, p_id, p_detail);
+$$;
+
+-- The email of a student the caller may change. The team can only act on people below their own level.
+create or replace function private.target(s private.staff, p_user uuid) returns text
+language plpgsql stable security definer set search_path = '' as $$
+declare v_email text;
+begin
+  select lower(u.email) into v_email from auth.users u join private.profiles p on p.id = u.id where u.id = p_user;
+  if v_email is null then raise exception 'Student not found.'; end if;
+  if v_email = s.email then raise exception 'Use your own profile page to change your account.'; end if;
+  if exists (select 1 from private.staff t where t.email = v_email and t.level >= s.level) then
+    raise exception 'This person has the same or higher access than you.';
+  end if;
+  return v_email;
+end $$;
+
+-- For every signed-in student ---------------------------------------------------------------------
+
+create or replace function public.my_access() returns jsonb
+language plpgsql security definer set search_path = '' as $$
+declare v_me uuid := private.me(); s private.staff;
+begin
+  update private.profiles set seen_at = now() where id = v_me;
+  select * into s from private.staff_of(v_me);
+  return jsonb_build_object(
+    'unread', (select count(*) from private.messages where user_id = v_me and from_team and read_at is null),
+    'team', case when s.email is null then null else jsonb_build_object('email', s.email, 'designation', s.designation,
+      'level', s.level, 'access', to_jsonb(case s.level when 4 then private.all_access() when 0 then '{}' else s.access end)) end);
+end $$;
+
+create or replace function public.track(p_page text) returns void
+language plpgsql security definer set search_path = '' as $$
+declare v_me uuid := private.me();
+begin
+  if p_page !~ '^/[A-Za-z0-9/_-]{0,60}$' then return; end if;
+  update private.profiles set seen_at = now() where id = v_me;
+  delete from private.visits where day < private.today() - 180;
+  if (select count(*) from private.visits where user_id = v_me and day = private.today()) >= 60 then return; end if;
+  insert into private.visits as v (user_id, day, page) values (v_me, private.today(), p_page)
+    on conflict (user_id, day, page) do update set views = v.views + 1, last_at = now();
+end $$;
+
+create or replace function private.thread(p_user uuid) returns jsonb
+language sql stable security definer set search_path = '' as $$
+  select coalesce(jsonb_agg(jsonb_build_object('id', id, 'fromTeam', from_team, 'sender', sender, 'body', body,
+    'at', sent_at, 'readAt', read_at) order by sent_at), '[]')
+  from (select * from private.messages where user_id = p_user order by sent_at desc limit 200) m;
+$$;
+
+create or replace function public.my_messages() returns jsonb
+language plpgsql security definer set search_path = '' as $$
+declare v_me uuid := private.me();
+begin
+  update private.messages set read_at = now() where user_id = v_me and from_team and read_at is null;
+  return private.thread(v_me);
+end $$;
+
+create or replace function public.send_message(p_body text) returns void
+language plpgsql security definer set search_path = '' as $$
+declare v_me uuid := private.me();
+begin
+  if char_length(trim(coalesce(p_body, ''))) not between 1 and 2000 then raise exception 'Write a message of up to 2,000 characters.'; end if;
+  perform 1 from private.profiles where id = v_me for update;
+  if (select count(*) from private.messages where user_id = v_me and not from_team and sent_at > now() - interval '1 hour') >= 10 then
+    raise exception 'You have sent several messages. Try again in an hour.';
+  end if;
+  insert into private.messages (user_id, from_team, body) values (v_me, false, trim(p_body));
+end $$;
+
+-- Overview ----------------------------------------------------------------------------------------
+
+create or replace function public.admin_overview() returns jsonb
+language plpgsql security definer set search_path = '' as $$
+declare s private.staff := private.need(); t date := private.today();
+begin
+  return jsonb_build_object(
+    'students', (select count(*) from private.profiles),
+    'newThisWeek', (select count(*) from private.profiles where created_at > now() - interval '7 days'),
+    'activeToday', (select count(*) from private.profiles where (seen_at at time zone 'Asia/Kolkata')::date = t),
+    'activeThisWeek', (select count(*) from private.profiles where seen_at > now() - interval '7 days'),
+    'github', (select count(distinct i.user_id) from auth.identities i join private.profiles p on p.id = i.user_id where i.provider = 'github'),
+    'public', (select count(*) from private.profiles where is_public and suspended_at is null),
+    'suspended', (select count(*) from private.profiles where suspended_at is not null),
+    'projects', (select count(*) from private.projects),
+    'unread', case when 'messages' = any (s.access) then
+      (select count(distinct user_id) from private.messages where not from_team and read_at is null) end,
+    'days', (select jsonb_agg(jsonb_build_object('day', d::date,
+        'joined', (select count(*) from private.profiles where (created_at at time zone 'Asia/Kolkata')::date = d::date),
+        'active', (select count(distinct user_id) from private.visits where day = d::date),
+        'commits', (select coalesce(sum(commits), 0) from private.activity where day = d::date),
+        'tests', (select count(*) from private.attempts where (submitted_at at time zone 'Asia/Kolkata')::date = d::date)) order by d)
+      from generate_series(t - 29, t, interval '1 day') d),
+    'pages', (select coalesce(jsonb_agg(jsonb_build_object('page', page, 'views', views, 'students', students)), '[]') from (
+      select page, sum(views) as views, count(distinct user_id) as students from private.visits
+      where day > t - 30 group by page order by 2 desc limit 8) p));
+end $$;
+
+-- Students ----------------------------------------------------------------------------------------
+
+create or replace function public.admin_students() returns jsonb
+language plpgsql security definer set search_path = '' as $$
+declare s private.staff := private.need('students.view');
+begin
+  return (select coalesce(jsonb_agg(private.card(p.id) - 'projects' - 'days' - 'bio' - 'parts' || jsonb_build_object(
+      'id', p.id, 'email', u.email, 'isPublic', p.is_public, 'suspended', p.suspended_at is not null,
+      'joinedAt', p.created_at, 'seenAt', greatest(p.seen_at, u.last_sign_in_at),
+      'level', (select level from private.staff f where f.email = lower(u.email)),
+      'projects', (select count(*) from private.projects where user_id = p.id)) order by p.created_at desc), '[]')
+    from (select * from private.profiles order by created_at desc limit 3000) p join auth.users u on u.id = p.id);
+end $$;
+
+create or replace function public.admin_student(p_user uuid) returns jsonb
+language plpgsql security definer set search_path = '' as $$
+declare s private.staff := private.need('students.view');
+begin
+  return private.card(p_user) || (select jsonb_build_object(
+      'id', p.id, 'email', u.email, 'isPublic', p.is_public, 'joinedAt', p.created_at, 'syncedAt', p.synced_at,
+      'seenAt', greatest(p.seen_at, u.last_sign_in_at), 'signedInAt', u.last_sign_in_at,
+      'suspendedAt', p.suspended_at, 'suspendedReason', p.suspended_reason,
+      'level', (select level from private.staff f where f.email = lower(u.email)),
+      'attempts', (select coalesce(jsonb_agg(jsonb_build_object('id', a.id, 'skill', a.skill, 'startedAt', a.started_at,
+          'submittedAt', a.submitted_at, 'score', a.score) order by a.started_at desc), '[]')
+        from private.attempts a where a.user_id = p.id),
+      'notes', (select coalesce(jsonb_agg(jsonb_build_object('id', n.id, 'author', n.author, 'body', n.body, 'at', n.added_at)
+          order by n.added_at desc), '[]') from private.notes n where n.user_id = p.id),
+      'pages', (select coalesce(jsonb_agg(jsonb_build_object('page', page, 'views', views, 'lastAt', last_at)), '[]') from (
+        select page, sum(views) as views, max(last_at) as last_at from private.visits
+        where user_id = p.id and day > private.today() - 30 group by page order by 2 desc limit 12) v),
+      'timeline', (select coalesce(jsonb_agg(jsonb_build_object('at', at, 'kind', kind, 'text', text) order by at desc), '[]') from (
+        select * from (
+          select p.created_at as at, 'account' as kind, 'Joined SYNAPSE' as text
+          union all select i.created_at, 'account', 'Connected GitHub as ' || coalesce(i.identity_data ->> 'user_name', 'unknown')
+            from auth.identities i where i.user_id = p.id and i.provider = 'github'
+          union all select added_at, 'project', 'Added the project ' || title from private.projects where user_id = p.id
+          union all select a.day + time '23:59' at time zone 'Asia/Kolkata', 'commit',
+              sum(a.commits) || case sum(a.commits) when 1 then ' commit to ' else ' commits to ' end || string_agg(r.title, ', ')
+            from private.activity a join private.projects r on r.id = a.project_id where r.user_id = p.id and a.commits > 0 group by a.day
+          union all select coalesce(submitted_at, started_at), 'test',
+              case when score is null then 'Started the ' || skill || ' test' else 'Scored ' || score || '% in the ' || skill || ' test' end
+            from private.attempts where user_id = p.id
+          union all select max(last_at), 'visit', 'Opened ' || sum(views) || case sum(views) when 1 then ' page' else ' pages' end
+            from private.visits where user_id = p.id group by day
+          union all select at, 'team', action || coalesce(': ' || detail, '') || ' (' || actor || ')' from private.audit where target_id = p.id
+        ) e order by at desc limit 120) t))
+    from private.profiles p join auth.users u on u.id = p.id where p.id = p_user);
+end $$;
+
+-- The team can hide a profile but not publish one: only the student can agree to that.
+create or replace function public.admin_save_student(p_user uuid, p_name text, p_branch text, p_batch int, p_bio text, p_public boolean)
+returns void language plpgsql security definer set search_path = '' as $$
+declare s private.staff := private.need('students.edit'); v_email text := private.target(s, p_user); v_old private.profiles;
+begin
+  if char_length(trim(coalesce(p_name, ''))) not between 1 and 60 then raise exception 'Enter a name of up to 60 characters.'; end if;
+  if char_length(coalesce(p_bio, '')) > 200 then raise exception 'Keep the bio under 200 characters.'; end if;
+  if char_length(coalesce(p_branch, '')) > 40 then raise exception 'Keep the branch under 40 characters.'; end if;
+  if p_batch not between 2015 and 2100 then raise exception 'Enter a valid graduation year.'; end if;
+  select * into v_old from private.profiles where id = p_user for update;
+  update private.profiles set name = trim(p_name), branch = trim(coalesce(p_branch, '')), batch = p_batch,
+    bio = trim(coalesce(p_bio, '')), is_public = is_public and coalesce(p_public, false) where id = p_user;
+  perform private.log(s, 'Edited profile', v_email, p_user, (select string_agg(x, ', ') from unnest(array[
+    case when v_old.name <> trim(p_name) then 'name was ' || v_old.name end,
+    case when v_old.branch <> trim(coalesce(p_branch, '')) then 'branch' end,
+    case when v_old.batch is distinct from p_batch then 'graduation year' end,
+    case when v_old.bio <> trim(coalesce(p_bio, '')) then 'bio' end,
+    case when v_old.is_public and not coalesce(p_public, false) then 'hidden from the public list' end]) x));
+end $$;
+
+create or replace function public.admin_suspend(p_user uuid, p_on boolean, p_reason text default null) returns void
+language plpgsql security definer set search_path = '' as $$
+declare s private.staff := private.need('students.edit'); v_email text := private.target(s, p_user); v_reason text := left(trim(coalesce(p_reason, '')), 200);
+begin
+  if p_on and v_reason = '' then raise exception 'Give a reason. The student will see it.'; end if;
+  update private.profiles set suspended_at = case when p_on then now() end, suspended_reason = case when p_on then v_reason end where id = p_user;
+  if p_on then delete from auth.sessions where user_id = p_user; end if;
+  perform private.log(s, case when p_on then 'Suspended' else 'Restored' end, v_email, p_user, nullif(v_reason, ''));
+end $$;
+
+create or replace function public.admin_sign_out(p_user uuid) returns void
+language plpgsql security definer set search_path = '' as $$
+declare s private.staff := private.need('students.edit'); v_email text := private.target(s, p_user);
+begin
+  delete from auth.sessions where user_id = p_user;
+  perform private.log(s, 'Signed out everywhere', v_email, p_user);
+end $$;
+
+create or replace function public.admin_delete_student(p_user uuid, p_email text) returns void
+language plpgsql security definer set search_path = '' as $$
+declare s private.staff := private.need('students.delete'); v_email text := private.target(s, p_user);
+begin
+  if lower(trim(coalesce(p_email, ''))) <> v_email then raise exception 'The email does not match.'; end if;
+  delete from private.staff where email = v_email;
+  delete from auth.users where id = p_user; -- everything else goes with it
+  perform private.log(s, 'Deleted account', v_email, p_user);
+end $$;
+
+create or replace function public.admin_remove_project(p_project uuid) returns void
+language plpgsql security definer set search_path = '' as $$
+declare s private.staff := private.need('students.edit'); r private.projects; v_email text;
+begin
+  select * into r from private.projects where id = p_project;
+  if r.id is null then raise exception 'Project not found.'; end if;
+  v_email := private.target(s, r.user_id);
+  delete from private.projects where id = p_project;
+  perform private.log(s, 'Removed project', v_email, r.user_id, r.title || ', ' || r.repo);
+end $$;
+
+-- Removes an attempt with its score, so the student can take that test again straight away.
+create or replace function public.admin_reset_test(p_attempt uuid) returns void
+language plpgsql security definer set search_path = '' as $$
+declare s private.staff := private.need('students.edit'); a private.attempts; v_email text;
+begin
+  select * into a from private.attempts where id = p_attempt;
+  if a.id is null then raise exception 'Test not found.'; end if;
+  v_email := private.target(s, a.user_id);
+  delete from private.attempts where id = p_attempt;
+  perform private.log(s, 'Reset test', v_email, a.user_id, a.skill || coalesce(', score was ' || a.score || '%', ''));
+end $$;
+
+create or replace function public.admin_add_note(p_user uuid, p_body text) returns void
+language plpgsql security definer set search_path = '' as $$
+declare s private.staff := private.need('students.edit');
+begin
+  if char_length(trim(coalesce(p_body, ''))) not between 1 and 1000 then raise exception 'Write a note of up to 1,000 characters.'; end if;
+  insert into private.notes (user_id, author, body) values (p_user, s.email, trim(p_body));
+end $$;
+
+create or replace function public.admin_remove_note(p_id uuid) returns void
+language plpgsql security definer set search_path = '' as $$
+declare s private.staff := private.need('students.edit');
+begin
+  delete from private.notes where id = p_id and (author = s.email or s.level >= 3);
+  if not found then raise exception 'Only its author or an admin can remove this note.'; end if;
+end $$;
+
+-- Messages ----------------------------------------------------------------------------------------
+
+-- Students who only ever received group messages are left out, so the inbox stays readable.
+create or replace function public.admin_threads() returns jsonb
+language plpgsql security definer set search_path = '' as $$
+declare s private.staff := private.need('messages');
+begin
+  return (select coalesce(jsonb_agg(jsonb_build_object('id', p.id, 'name', p.name, 'email', u.email, 'last', l.body,
+      'fromTeam', l.from_team, 'at', l.sent_at, 'unread', l.unread) order by (l.unread > 0) desc, l.sent_at desc), '[]')
+    from (select distinct on (user_id) *, count(*) filter (where not from_team and read_at is null) over (partition by user_id) as unread
+      from private.messages order by user_id, sent_at desc) l
+    join private.profiles p on p.id = l.user_id join auth.users u on u.id = p.id
+    where exists (select 1 from private.messages m where m.user_id = p.id and not m.is_group));
+end $$;
+
+create or replace function public.admin_thread(p_user uuid) returns jsonb
+language plpgsql security definer set search_path = '' as $$
+declare s private.staff := private.need('messages');
+begin
+  update private.messages set read_at = now() where user_id = p_user and not from_team and read_at is null;
+  return private.thread(p_user);
+end $$;
+
+-- p_users: who to write to. Null writes to every student who is not suspended. Returns how many were sent.
+create or replace function public.admin_send(p_users uuid[], p_body text) returns int
+language plpgsql security definer set search_path = '' as $$
+declare s private.staff := private.need('messages'); v_sender text; v_count int;
+begin
+  if char_length(trim(coalesce(p_body, ''))) not between 1 and 2000 then raise exception 'Write a message of up to 2,000 characters.'; end if;
+  select name || ', ' || s.designation into v_sender from private.profiles where id = auth.uid();
+  insert into private.messages (user_id, from_team, sender, is_group, body)
+    select id, true, v_sender, p_users is null or cardinality(p_users) > 1, trim(p_body) from private.profiles
+    where (p_users is null and suspended_at is null) or id = any (p_users);
+  get diagnostics v_count = row_count;
+  if v_count = 0 then raise exception 'No students to write to.'; end if;
+  if v_count > 1 then
+    perform private.log(s, 'Sent a group message', v_count || ' students', null, left(trim(p_body), 120));
+  end if;
+  return v_count;
+end $$;
+
+-- Website content -----------------------------------------------------------------------------------
+
+-- What every visitor's browser loads on top of the built-in files.
+create or replace function public.site_content() returns jsonb
+language sql stable security definer set search_path = '' as $$
+  select coalesce(jsonb_object_agg(key, value) filter (where value is not null), '{}')
+  from (select distinct on (key) key, value from private.content order by key, version desc) c;
+$$;
+
+create or replace function private.content_access(p_key text) returns text
+language sql immutable set search_path = '' as $$ select case p_key when 'schedule' then 'calendar' else 'content' end; $$;
+
+create or replace function public.admin_content(p_key text) returns jsonb
+language plpgsql security definer set search_path = '' as $$
+declare s private.staff := private.need(private.content_access(p_key));
+begin
+  return (select coalesce(jsonb_agg(jsonb_build_object('version', version, 'value', value, 'by', saved_by, 'at', saved_at)
+    order by version desc), '[]') from (select * from private.content where key = p_key order by version desc limit 20) c);
+end $$;
+
+-- p_base is the version the editor started from, so two people cannot overwrite each other unseen.
+create or replace function public.admin_save_content(p_key text, p_value jsonb, p_base int) returns int
+language plpgsql security definer set search_path = '' as $$
+declare s private.staff := private.need(private.content_access(p_key)); v_now int; v_value jsonb := nullif(p_value, 'null'::jsonb);
+begin
+  perform pg_advisory_xact_lock(hashtext('content ' || p_key));
+  select coalesce(max(version), 0) into v_now from private.content where key = p_key;
+  if v_now <> coalesce(p_base, 0) then
+    raise exception 'Someone else published a change while you were editing. Reload to see it, then make yours again.';
+  end if;
+  if v_value is not null and jsonb_typeof(v_value) <> (case when p_key in ('announcements', 'papers') then 'array' else 'object' end) then
+    raise exception 'That content is not in the right format.';
+  end if;
+  if octet_length(v_value::text) > 400000 then raise exception 'That is too much content for one section.'; end if;
+  insert into private.content (key, version, value, saved_by) values (p_key, v_now + 1, v_value, s.email);
+  delete from private.content where key = p_key and version <= v_now + 1 - 50;
+  perform private.log(s, case when v_value is null then 'Reset content' else 'Published content' end, p_key, null, 'version ' || v_now + 1);
+  return v_now + 1;
+end $$;
+
+-- Team and access -----------------------------------------------------------------------------------
+
+create or replace function public.admin_team() returns jsonb
+language plpgsql security definer set search_path = '' as $$
+declare s private.staff := private.need('team');
+begin
+  return (select coalesce(jsonb_agg(jsonb_build_object('email', t.email, 'designation', t.designation, 'level', t.level,
+      'access', t.access, 'addedBy', t.added_by, 'updatedAt', t.updated_at, 'id', p.id, 'name', p.name, 'seenAt', p.seen_at)
+      order by t.level desc, t.email), '[]')
+    from private.staff t left join auth.users u on lower(u.email) = t.email left join private.profiles p on p.id = u.id);
+end $$;
+
+-- Below owner, people can only manage those under their own level, and only hand out access they hold.
+create or replace function private.may_manage(s private.staff, p_email text) returns private.staff
+language plpgsql security definer set search_path = '' as $$
+declare t private.staff;
+begin
+  lock table private.staff in share row exclusive mode;
+  select * into t from private.staff where email = p_email;
+  if s.level < 4 and (p_email = s.email or t.level >= s.level) then
+    raise exception 'This person has the same or higher access than you.';
+  end if;
+  return t;
+end $$;
+
+create or replace function public.admin_save_member(p_email text, p_designation text, p_level int, p_access text[]) returns void
+language plpgsql security definer set search_path = '' as $$
+declare s private.staff := private.need('team'); v_email text := lower(trim(p_email)); t private.staff; v_access text[];
+begin
+  if not private.is_college_email(v_email) then raise exception 'Enter an @iiitmanipur.ac.in email address.'; end if;
+  if char_length(trim(coalesce(p_designation, ''))) not between 1 and 60 then raise exception 'Enter a designation of up to 60 characters.'; end if;
+  if p_level is null or p_level not between 0 and 4 then raise exception 'Choose an access level.'; end if;
+  t := private.may_manage(s, v_email);
+  if s.level < 4 and p_level >= s.level then raise exception 'You can only give access below your own level.'; end if;
+  select coalesce(array_agg(a order by a), '{}') into v_access from unnest(private.all_access()) a
+    where p_level between 1 and 3 and a = any (p_access);
+  if not v_access <@ s.access then raise exception 'You can only give access that you have yourself.'; end if;
+  if t.level = 4 and p_level < 4 and (select count(*) from private.staff where level = 4) = 1 then
+    raise exception 'The panel needs at least one owner. Make someone else an owner first.';
+  end if;
+  insert into private.staff (email, designation, level, access, added_by) values (v_email, trim(p_designation), p_level, v_access, s.email)
+    on conflict (email) do update set designation = excluded.designation, level = excluded.level, access = excluded.access, updated_at = now();
+  perform private.log(s, case when t.email is null then 'Added to the team' else 'Changed team access' end, v_email,
+    (select id from auth.users where lower(email) = v_email),
+    trim(p_designation) || ', level ' || coalesce(t.level || ' to ', '') || p_level || coalesce(' (' || nullif(array_to_string(v_access, ', '), '') || ')', ''));
+end $$;
+
+create or replace function public.admin_remove_member(p_email text) returns void
+language plpgsql security definer set search_path = '' as $$
+declare s private.staff := private.need('team'); t private.staff := private.may_manage(s, lower(p_email));
+begin
+  if t.email is null then raise exception 'That person is not on the team.'; end if;
+  if t.level = 4 and (select count(*) from private.staff where level = 4) = 1 then
+    raise exception 'The panel needs at least one owner. Make someone else an owner first.';
+  end if;
+  delete from private.staff where email = t.email;
+  perform private.log(s, 'Removed from the team', t.email, (select id from auth.users where lower(email) = t.email), t.designation);
+end $$;
+
+create or replace function public.admin_log(p_before bigint default null, p_search text default null) returns jsonb
+language plpgsql security definer set search_path = '' as $$
+declare s private.staff := private.need('log');
+begin
+  return (select coalesce(jsonb_agg(jsonb_build_object('id', id, 'at', at, 'actor', actor, 'action', action, 'target', target, 'detail', detail)
+    order by id desc), '[]') from (select * from private.audit
+      where (p_before is null or id < p_before)
+        and (coalesce(p_search, '') = '' or strpos(lower(concat_ws(' ', actor, action, target, detail)), lower(p_search)) > 0)
+      order by id desc limit 50) a);
+end $$;
+
+-- Photos and notes uploaded from the panel ------------------------------------------------------------
+
+create or replace function public.can_upload() returns boolean
+language plpgsql security definer set search_path = '' as $$
+begin
+  perform private.need('content');
+  return true;
+exception when others then
+  return false;
+end $$;
+
+insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
+  values ('site', 'site', true, 10485760, array['image/jpeg', 'image/png', 'image/webp', 'application/pdf'])
+  on conflict (id) do update set public = excluded.public, file_size_limit = excluded.file_size_limit, allowed_mime_types = excluded.allowed_mime_types;
+drop policy if exists "Team can upload site files" on storage.objects;
+create policy "Team can upload site files" on storage.objects for insert to authenticated
+  with check (bucket_id = 'site' and (select public.can_upload()));
+
+-- Who may call what -------------------------------------------------------------------------------
+
+revoke execute on all functions in schema private from public, anon, authenticated;
+do $$
+declare f text;
+begin
+  foreach f in array array['my_access()', 'track(text)', 'my_messages()', 'send_message(text)', 'admin_overview()', 'admin_students()',
+    'admin_student(uuid)', 'admin_save_student(uuid, text, text, int, text, boolean)', 'admin_suspend(uuid, boolean, text)',
+    'admin_sign_out(uuid)', 'admin_delete_student(uuid, text)', 'admin_remove_project(uuid)', 'admin_reset_test(uuid)',
+    'admin_add_note(uuid, text)', 'admin_remove_note(uuid)', 'admin_threads()', 'admin_thread(uuid)', 'admin_send(uuid[], text)',
+    'admin_content(text)', 'admin_save_content(text, jsonb, int)', 'admin_team()', 'admin_save_member(text, text, int, text[])',
+    'admin_remove_member(text)', 'admin_log(bigint, text)', 'can_upload()', 'site_content()'] loop
+    execute format('revoke execute on function public.%s from public, anon, authenticated, service_role', f);
+    execute format('grant execute on function public.%s to authenticated', f);
+  end loop;
+end $$;
+grant execute on function public.site_content() to anon;
+notify pgrst, 'reload schema';

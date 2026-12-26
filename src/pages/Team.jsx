@@ -3,8 +3,10 @@ import { Github, Linkedin, Maximize2 } from 'lucide-react';
 import Lightbox from '../components/Lightbox';
 import PageHeader from '../components/PageHeader';
 import ProfilePhoto from '../components/ProfilePhoto';
-import team from '../data/team.json';
 import { hasLink } from '../lib/links';
+import { content } from '../lib/content';
+
+const { team } = content;
 
 const core = team.core.filter((m) => m.name !== '--');
 const posters = core
@@ -46,7 +48,7 @@ const Team = () => {
       </PageHeader>
 
       <section className="wrap py-16 md:py-24">
-        <h2 className="h2">2026–2027</h2>
+        <h2 className="h2">{content.site.teamYear}</h2>
         <ul className="mt-12 flex flex-wrap justify-center gap-x-[4%] gap-y-14">
           {core.map((m) => {
             const poster = posters.findIndex((p) => p.src === m.image);
