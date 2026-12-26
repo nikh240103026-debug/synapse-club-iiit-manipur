@@ -1,5 +1,9 @@
+import { Link } from 'react-router-dom';
 import { ArrowUpRight, Download, FileText } from 'lucide-react';
 import PageHeader from '../components/PageHeader';
+import PaperShelf from '../components/PaperShelf';
+import ProjectIdeas from '../components/ProjectIdeas';
+import SkillDemand from '../components/SkillDemand';
 import SmartLink from '../components/SmartLink';
 import resources from '../data/resources.json';
 import { hasLink } from '../lib/links';
@@ -23,12 +27,86 @@ const Note = ({ note }) => {
   );
 };
 
+const SECTIONS = [
+  ['skills', 'Skills in demand'],
+  ['projects', 'Projects'],
+  ['papers', 'Papers'],
+  ['research', 'Research'],
+  ['courses', 'Free courses'],
+  ['notes', 'Session notes'],
+];
+
+/** A linked title with one line of explanation. */
+const Entry = ({ item, by }) => (
+  <li className="border-t border-ink/25">
+    <SmartLink to={item.link} className="group flex h-full justify-between gap-4 py-4">
+      <span>
+        <span className="block text-lg font-semibold underline-offset-4 group-hover:underline">{item.title}</span>
+        <span className="block">{by ? `${by}. ` : ''}{item.about}</span>
+      </span>
+      <ArrowUpRight className="mt-1 shrink-0" aria-hidden="true" />
+    </SmartLink>
+  </li>
+);
+
+const Research = ({ data }) => (
+  <>
+    <h2 className="h2">Start doing research</h2>
+    <h3 className="h3 mt-10">Read a paper in three passes</h3>
+    <ol className="mt-4 grid gap-x-8 gap-y-6 md:grid-cols-3">
+      {data.steps.map((s) => (
+        <li key={s.title} className="border-t-2 border-ink pt-4">
+          <p className="text-lg font-semibold">{s.title}</p>
+          <p className="mt-1">{s.text}</p>
+        </li>
+      ))}
+    </ol>
+    <SmartLink to={data.stepsSource.link} className="link mt-4">{data.stepsSource.title} <ArrowUpRight size={18} /></SmartLink>
+    <div className="mt-12 grid gap-x-16 gap-y-12 lg:grid-cols-2">
+      <div>
+        <h3 className="h3">Questions a student team could take on</h3>
+        <ul className="mt-4">
+          {data.questions.map((q) => <li key={q} className="border-t border-ink/25 py-4 text-lg">{q}</li>)}
+        </ul>
+      </div>
+      <div>
+        <h3 className="h3">Where to follow new work</h3>
+        <ul className="mt-4">{data.places.map((p) => <Entry key={p.link} item={p} />)}</ul>
+      </div>
+    </div>
+  </>
+);
+
 const Resources = () => (
   <>
     <PageHeader title="Knowledge base" region="resources">
-      Session notes, and the links worth keeping open while you learn.
+      What employers ask for, projects that prove it, papers that explain it, and our own session notes.
     </PageHeader>
-    <div className="wrap grid gap-16 py-16 md:py-24 lg:grid-cols-[1fr_1.3fr] lg:gap-24">
+    <nav aria-label="On this page" className="wrap pt-6">
+      <ul className="flex flex-wrap gap-x-6">
+        {SECTIONS.map(([id, label]) => <li key={id}><Link to={`#${id}`} className="link">{label}</Link></li>)}
+      </ul>
+    </nav>
+
+    <section id="skills" className="wrap py-16 md:py-20">
+      <h2 className="h2 mb-10">Skills employers ask for</h2>
+      <SkillDemand />
+    </section>
+
+    <div className="space-y-3 px-2 sm:px-3">
+      <section id="projects" className="tile mx-auto max-w-[86rem] bg-sky"><ProjectIdeas /></section>
+      <section id="papers" className="tile mx-auto max-w-[86rem] bg-ink text-white"><PaperShelf /></section>
+      <section id="research" className="tile mx-auto max-w-[86rem] bg-mint"><Research data={resources.research} /></section>
+    </div>
+
+    <section id="courses" className="wrap pt-16 md:pt-24">
+      <h2 className="h2">Free courses and books</h2>
+      <ul className="mt-8 grid gap-x-10 md:grid-cols-2">
+        {resources.courses.map((c) => <Entry key={c.link} item={c} by={c.by} />)}
+      </ul>
+    </section>
+
+    <div id="notes" className="wrap grid gap-16 py-16 md:py-24 lg:grid-cols-[1fr_1.3fr] lg:gap-24">
       <section>
         <h2 className="h2">Session notes</h2>
         <ul className="mt-8">
