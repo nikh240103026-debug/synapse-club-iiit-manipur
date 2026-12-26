@@ -9,6 +9,7 @@ import Home from './pages/Home';
 const Team = lazy(() => import('./pages/Team'));
 const Leaderboard = lazy(() => import('./pages/Leaderboard'));
 const HackathonDetails = lazy(() => import('./pages/HackathonDetails'));
+const Programmes = lazy(() => import('./pages/Programmes'));
 const Resources = lazy(() => import('./pages/Resources'));
 const CalendarPage = lazy(() => import('./pages/CalendarPage'));
 const NotFound = lazy(() => import('./pages/NotFound'));
@@ -29,6 +30,7 @@ const App = () => (
               <Route path="/team" element={<Team />} />
               <Route path="/leaderboard" element={<Leaderboard />} />
               <Route path="/leaderboard/:slug" element={<HackathonDetails />} />
+              <Route path="/programmes" element={<Programmes />} />
               <Route path="/resources" element={<Resources />} />
               <Route path="/calendar" element={<CalendarPage />} />
               <Route path="*" element={<NotFound />} />
