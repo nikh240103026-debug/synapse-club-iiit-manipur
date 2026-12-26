@@ -5,7 +5,7 @@ import { NAV, STUDENT_NAV } from '../lib/links';
 
 const SITE = 'SYNAPSE | AI-ML-DS Club, IIIT Manipur';
 
-const PAGES = [...NAV, STUDENT_NAV, { to: '/profile', label: 'My profile' }];
+const PAGES = [...NAV, STUDENT_NAV, { to: '/profile', label: 'My profile' }, { to: '/privacy', label: 'Privacy policy' }];
 
 const titleFor = (pathname) => {
   const slug = pathname.match(/^\/leaderboard\/([^/]+)/)?.[1];

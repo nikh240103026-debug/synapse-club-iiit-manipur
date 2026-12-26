@@ -55,7 +55,10 @@ const Footer = () => (
       </div>
     </div>
     <div className="wrap relative">
-      <p className="border-t border-white/20 py-6 text-sm text-white/80">© {new Date().getFullYear()} SYNAPSE IIITM</p>
+      <div className="flex flex-wrap items-center justify-between gap-x-6 border-t border-white/20 py-4 text-sm text-white/80">
+        <p>© {new Date().getFullYear()} SYNAPSE IIITM</p>
+        <Link to="/privacy" className={row}>Privacy policy</Link>
+      </div>
     </div>
   </footer>
   </div>
