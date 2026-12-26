@@ -1,0 +1,177 @@
+{
+  "core": [
+    {
+      "name": "Saurabh Sati",
+      "role": "President",
+      "image": "/team/saurabh.jpg",
+      "social": {
+        "linkedin": "https://www.linkedin.com/in/saurabh-sati-709b09313/",
+        "github": "#"
+      },
+      "portrait": "/team/portraits/saurabh.webp"
+    },
+    {
+      "name": "Krishna Kumar",
+      "role": "Vice President",
+      "image": "/team/krishna.jpg",
+      "social": {
+        "linkedin": "https://www.linkedin.com/in/krishna-kumar-135a0426b?utm_source=share_via&utm_content=profile&utm_medium=member_android",
+        "github": "https://github.com/PhoenixSO"
+      },
+      "portrait": "/team/portraits/krishna.webp"
+    },
+    {
+      "name": "Pranavi Pathak",
+      "role": "Co-Lead",
+      "image": "/team/pranavi.jpg",
+      "social": {
+        "linkedin": "https://www.linkedin.com/in/pranavi-pathak-083714383?utm_source=share_via&utm_content=profile&utm_medium=member_android",
+        "github": "#"
+      },
+      "portrait": "/team/portraits/pranavi.webp"
+    },
+    {
+      "name": "Bibaswan Sarkar",
+      "role": "Co-Lead",
+      "image": "/team/bibaswan.jpg",
+      "social": {
+        "linkedin": "https://www.linkedin.com/in/bibaswan-sarkar-a16075420?utm_source=share_via&utm_content=profile&utm_medium=member_android",
+        "github": "#"
+      },
+      "portrait": "/team/portraits/bibaswan.webp"
+    },
+    {
+      "name": "Kumari Sakshi",
+      "role": "General Secretary",
+      "image": "/team/sakshi.jpg",
+      "social": {
+        "linkedin": "https://www.linkedin.com/in/kumari-sakshi-67120a3b8?utm_source=share_via&utm_content=profile&utm_medium=member_android",
+        "github": "#"
+      },
+      "portrait": "/team/portraits/sakshi.webp"
+    },
+    {
+      "name": "Nikhil Raj",
+      "role": "Academic Head",
+      "image": "/team/nikhil.jpg",
+      "social": {
+        "linkedin": "https://www.linkedin.com/in/nikhil-raj-bb8676320",
+        "github": "#"
+      },
+      "portrait": "/team/portraits/nikhil.webp"
+    },
+    {
+      "name": "Jeevan A.",
+      "role": "Operations Head",
+      "image": "/team/jeevan.jpg",
+      "social": {
+        "linkedin": "https://www.linkedin.com/in/jeevan-a-627758379?utm_source=share_via&utm_content=profile&utm_medium=member_android",
+        "github": "#"
+      },
+      "portrait": "/team/portraits/jeevan.webp"
+    },
+    {
+      "name": "Rishabh Chauhan",
+      "role": "Head of Partnership",
+      "image": "/team/rishabh.jpg",
+      "social": {
+        "linkedin": "https://www.linkedin.com/in/rishabh-chauhan-238571382?utm_source=share_via&utm_content=profile&utm_medium=member_android",
+        "github": "#"
+      },
+      "portrait": "/team/portraits/rishabh.webp"
+    },
+    {
+      "name": "Shivani Singh",
+      "role": "Content Writing Lead",
+      "image": "/team/shivani.jpg",
+      "social": {
+        "linkedin": "https://www.linkedin.com/in/shivani-singh-a36416205?utm_source=share_via&utm_content=profile&utm_medium=member_android",
+        "github": "#"
+      },
+      "portrait": "/team/portraits/shivani.webp"
+    },
+    {
+      "name": "Tanmay Jasu",
+      "role": "Creative Head",
+      "image": "/team/tanmay.jpg",
+      "social": {
+        "linkedin": "https://www.linkedin.com/in/tanmay-jasu-996924326?utm_source=share_via&utm_content=profile&utm_medium=member_android",
+        "github": "#"
+      },
+      "portrait": "/team/portraits/tanmay.webp"
+    },
+    {
+      "name": "--",
+      "role": "Most Active Member",
+      "image": null,
+      "social": {
+        "linkedin": "#",
+        "github": "#"
+      }
+    }
+  ],
+  "legacy": [
+    {
+      "name": "Shivam Kumar",
+      "session": "2025–2026",
+      "role": "Lead",
+      "image": "/team/shivam.jpg",
+      "social": {
+        "linkedin": "https://www.linkedin.com/in/shivam-kumar-574600144?utm_source=share_via&utm_content=profile&utm_medium=member_android",
+        "github": "#"
+      },
+      "portrait": "/team/portraits/shivam.webp"
+    },
+    {
+      "name": "Kavya Purohit",
+      "session": "2025–2026",
+      "role": "Co-Lead",
+      "image": null,
+      "social": {
+        "linkedin": "https://www.linkedin.com/in/kavyaa-purohit-630202338/",
+        "github": "#"
+      }
+    },
+    {
+      "name": "Saurabh Sati",
+      "session": "2025–2026",
+      "role": "Co-Lead",
+      "image": "/team/saurabh.jpg",
+      "social": {
+        "linkedin": "https://www.linkedin.com/in/saurabh-sati-709b09313/",
+        "github": "#"
+      },
+      "portrait": "/team/portraits/saurabh.webp"
+    },
+    {
+      "name": "Abhinav Jha",
+      "session": "2025–2026",
+      "role": "Creative Lead",
+      "image": null,
+      "social": {
+        "linkedin": "https://www.linkedin.com/in/abhinav-jha-a70304382/",
+        "github": "#"
+      }
+    },
+    {
+      "name": "Alok Chaudhary",
+      "session": "2024–2025",
+      "role": null,
+      "image": null,
+      "social": {
+        "linkedin": "#",
+        "github": "#"
+      }
+    },
+    {
+      "name": "Dnyandeep Chute",
+      "session": "2024–2025",
+      "role": null,
+      "image": null,
+      "social": {
+        "linkedin": "#",
+        "github": "#"
+      }
+    }
+  ]
+}
