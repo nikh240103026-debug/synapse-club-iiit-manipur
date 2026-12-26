@@ -5,6 +5,7 @@ import Connectome from '../components/Connectome';
 import NetworkLab from '../components/NetworkLab';
 import ProfilePhoto from '../components/ProfilePhoto';
 import LeaderboardTable from '../components/LeaderboardTable';
+import ProgrammeList from '../components/ProgrammeList';
 import SmartLink from '../components/SmartLink';
 import SpikeTrain from '../components/SpikeTrain';
 import { nextSession, formatDate, todayISO, sessions, planningNote } from '../lib/schedule';
@@ -37,6 +38,16 @@ const Hero = () => (
       <p className="mt-8 text-muted">Est. 2022 at IIIT Senapati, Manipur</p>
     </div>
     <Connectome className="mx-auto w-full max-w-[min(48rem,calc(100dvh-6rem))] max-lg:max-w-[40rem]" />
+  </section>
+);
+
+const Programmes = () => (
+  <section className="tile bg-pink pb-2 lg:col-span-12">
+    <div className="mb-9 flex flex-wrap items-end justify-between gap-6">
+      <h2 className="h2">What makes us SYNAPSE</h2>
+      <Link to="/programmes" className="btn btn-dark">Explore programmes</Link>
+    </div>
+    <ProgrammeList />
   </section>
 );
 
@@ -132,14 +143,17 @@ const OtherEvents = () => (
   </section>
 );
 
-const Notes = () => (
-  <SmartLink to={NOTES_URL} className="tile group flex min-h-64 flex-col justify-between bg-sky transition-colors hover:bg-ink hover:text-white lg:col-span-5">
-    <ArrowUpRight size={40} className="self-end" aria-hidden="true" />
-    <span>
-      <span className="h2 block">Session notes</span>
-      <span className="mt-2 block">Open the notes repository on GitHub</span>
-    </span>
-  </SmartLink>
+const Library = () => (
+  <section className="tile flex min-h-64 flex-col justify-between gap-8 bg-sky lg:col-span-5">
+    <div>
+      <h2 className="h2">Knowledge base</h2>
+      <p className="mt-3 text-lg">Skills employers ask for, projects that prove them, and papers worth reading.</p>
+    </div>
+    <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
+      <Link to="/resources" className="btn btn-dark">Browse resources</Link>
+      <SmartLink to={NOTES_URL} className="link">Session notes <ArrowUpRight size={18} /></SmartLink>
+    </div>
+  </section>
 );
 
 const Crew = () => (
@@ -169,12 +183,13 @@ const Home = () => (
     <Hero />
     <div className="px-2 sm:px-3">
       <div className="mx-auto grid max-w-[86rem] gap-3 lg:grid-cols-12 [&>*]:min-w-0">
+        <Programmes />
         <Broadcasts />
         <Season />
         <TopThree />
         <FeaturedEvent />
         <OtherEvents />
-        <Notes />
+        <Library />
       </div>
     </div>
     <NetworkLab />
