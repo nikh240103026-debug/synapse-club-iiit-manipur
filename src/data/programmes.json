@@ -1,0 +1,117 @@
+{
+  "programmes": [
+    {
+      "id": "xai-spotlight",
+      "published": true,
+      "name": "XAI Spotlight",
+      "tagline": "Sessions that open the black box",
+      "description": "XAI means explainable AI: finding out why a model made a decision, not only what it decided. Spotlight sessions put that question first.",
+      "topics": [
+        "Feature importance",
+        "LIME and SHAP",
+        "Saliency maps and Grad-CAM",
+        "Bias and trust"
+      ],
+      "link": "#xai-spotlight",
+      "action": "Try it yourself"
+    },
+    {
+      "id": "points",
+      "published": true,
+      "name": "Points system",
+      "tagline": "Taking part counts",
+      "description": "Members earn XP for taking part. Totals feed the weekly and monthly leaderboards, so steady effort shows.",
+      "link": "#points",
+      "action": "See how it works"
+    },
+    {
+      "id": "learning-track",
+      "published": true,
+      "name": "Learning track",
+      "tagline": "From first principles to Python core",
+      "description": "A step-by-step run of sessions that starts at zero, with special AI/ML sessions along the way.",
+      "link": "/calendar",
+      "action": "Open the calendar"
+    },
+    {
+      "id": "hackathons",
+      "published": true,
+      "name": "Hackathons",
+      "tagline": "Build under pressure",
+      "description": "Team events with juries and prizes, including a 24-hour AI hackathon that brought in 28 teams.",
+      "link": "/leaderboard?tab=past-winners",
+      "action": "See past events"
+    },
+    {
+      "id": "open-notes",
+      "published": true,
+      "name": "Open notes",
+      "tagline": "Miss a session, not the material",
+      "description": "Session notes live in a public GitHub repository that anyone can read.",
+      "link": "https://github.com/PhoenixSO/Synapse_Notes",
+      "action": "Open the repository"
+    },
+    {
+      "id": "neural-lab",
+      "published": true,
+      "name": "Neural lab",
+      "tagline": "Learn by poking at it",
+      "description": "A real neural network that trains in your browser, neuron by neuron.",
+      "link": "/#lab",
+      "action": "Train a network"
+    },
+    {
+      "id": "paper-club",
+      "published": false,
+      "name": "Paper club",
+      "tagline": "One paper, one evening",
+      "description": "Read one AI paper together and leave able to explain it in plain words.",
+      "link": null,
+      "action": null
+    },
+    {
+      "id": "project-showcase",
+      "published": false,
+      "name": "Project showcase",
+      "tagline": "Show what you built",
+      "description": "Members demo their projects and get feedback from the club.",
+      "link": null,
+      "action": null
+    },
+    {
+      "id": "ask-a-senior",
+      "published": false,
+      "name": "Ask a senior",
+      "tagline": "Get unstuck",
+      "description": "Open hours with core members for doubts, projects and career questions.",
+      "link": null,
+      "action": null
+    }
+  ],
+  "pointRules": [
+    {
+      "action": "Attend a session",
+      "points": null
+    },
+    {
+      "action": "Finish a session task",
+      "points": null
+    },
+    {
+      "action": "Present at an XAI Spotlight",
+      "points": null
+    },
+    {
+      "action": "Contribute to the notes",
+      "points": null
+    },
+    {
+      "action": "Take part in a hackathon",
+      "points": null
+    },
+    {
+      "action": "Win a contest",
+      "points": null
+    }
+  ]
+}
