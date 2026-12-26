@@ -1,0 +1,100 @@
+{
+  "checked": "December 2026",
+  "survey": {
+    "text": "Share of 57,869 live tech job postings worldwide that ask for each skill, 29 Nov 2026. Selected skills.",
+    "source": "Skills demand tracker, Pierre Blachère",
+    "link": "https://www.pierreblachere.com/skills"
+  },
+  "stats": [
+    {
+      "value": "+29%",
+      "label": "growth in AI/ML hiring in India in 2026, while IT hiring overall stayed flat",
+      "source": "Naukri JobSpeak, via ANI",
+      "link": "https://newsable.asianetnews.com/business/ai-and-machine-learning-hiring-in-india-rose-29-percent-in-year-2026-articleshow-nrtlesz"
+    },
+    {
+      "value": "Nearly 4×",
+      "label": "rise in the share of US job ads asking for agentic AI skills, 2024 to 2025",
+      "source": "Lightcast, for the Stanford AI Index",
+      "link": "https://lightcast.io/resources/blog/stanford-ai-2026"
+    },
+    {
+      "value": "11%",
+      "label": "of US machine learning engineer ads are for junior roles, so proof of work matters",
+      "source": "Axial Search",
+      "link": "https://axialsearch.com/insights/ml-engineering-jobs"
+    }
+  ],
+  "skills": [
+    {
+      "name": "Python",
+      "share": 37,
+      "proof": "A tested package that someone else can install and use.",
+      "learn": "Kaggle Learn",
+      "link": "https://www.kaggle.com/learn"
+    },
+    {
+      "name": "AWS",
+      "share": 24,
+      "proof": "A small model served from the cloud, with its running cost written down.",
+      "learn": "AWS Skill Builder",
+      "link": "https://explore.skillbuilder.aws/learn"
+    },
+    {
+      "name": "LLMs and generative AI",
+      "share": 23,
+      "proof": "An app with an evaluation set, not only a prompt.",
+      "learn": "LLM course",
+      "link": "https://huggingface.co/learn/llm-course"
+    },
+    {
+      "name": "AI agents",
+      "share": 22,
+      "proof": "An agent that finishes a real task, with a log of where it fails.",
+      "learn": "Agents course",
+      "link": "https://huggingface.co/learn/agents-course"
+    },
+    {
+      "name": "CI/CD",
+      "share": 20,
+      "proof": "A repository that tests and deploys itself on every push.",
+      "learn": "GitHub Actions docs",
+      "link": "https://docs.github.com/en/actions"
+    },
+    {
+      "name": "Observability",
+      "share": 19,
+      "proof": "A dashboard that shows latency, errors and drift for a live model.",
+      "learn": "OpenTelemetry docs",
+      "link": "https://opentelemetry.io/docs/"
+    },
+    {
+      "name": "Machine learning fundamentals",
+      "share": 17,
+      "proof": "A model compared with a simple baseline on data it has never seen.",
+      "learn": "Google ML Crash Course",
+      "link": "https://developers.google.com/machine-learning/crash-course"
+    },
+    {
+      "name": "SQL",
+      "share": 17,
+      "proof": "An analysis of a public dataset that answers one clear question.",
+      "learn": "SQLBolt",
+      "link": "https://sqlbolt.com/"
+    },
+    {
+      "name": "Kubernetes",
+      "share": 15,
+      "proof": "A model service that scales up under load and back down.",
+      "learn": "Kubernetes tutorials",
+      "link": "https://kubernetes.io/docs/tutorials/"
+    },
+    {
+      "name": "Docker",
+      "share": 15,
+      "proof": "A project that anyone can run with one command.",
+      "learn": "Docker getting started",
+      "link": "https://docs.docker.com/get-started/"
+    }
+  ]
+}
