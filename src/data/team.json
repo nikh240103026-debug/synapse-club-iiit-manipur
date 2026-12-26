@@ -11,16 +11,6 @@
       "portrait": "/team/portraits/saurabh.webp"
     },
     {
-      "name": "Krishna Kumar",
-      "role": "Vice President",
-      "image": "/team/krishna.jpg",
-      "social": {
-        "linkedin": "https://www.linkedin.com/in/krishna-kumar-135a0426b?utm_source=share_via&utm_content=profile&utm_medium=member_android",
-        "github": "https://github.com/PhoenixSO"
-      },
-      "portrait": "/team/portraits/krishna.webp"
-    },
-    {
       "name": "Pranavi Pathak",
       "role": "Co-Lead",
       "image": "/team/pranavi.jpg",
@@ -89,16 +79,6 @@
         "github": "#"
       },
       "portrait": "/team/portraits/shivani.webp"
-    },
-    {
-      "name": "Tanmay Jasu",
-      "role": "Creative Head",
-      "image": "/team/tanmay.jpg",
-      "social": {
-        "linkedin": "https://www.linkedin.com/in/tanmay-jasu-996924326?utm_source=share_via&utm_content=profile&utm_medium=member_android",
-        "github": "#"
-      },
-      "portrait": "/team/portraits/tanmay.webp"
     },
     {
       "name": "--",
