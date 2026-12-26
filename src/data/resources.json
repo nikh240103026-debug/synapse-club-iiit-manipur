@@ -16,5 +16,113 @@
       "type": "Repository",
       "link": "https://github.com/PhoenixSO/Synapse_Notes"
     }
-  ]
+  ],
+  "courses": [
+    {
+      "title": "Neural Networks: Zero to Hero",
+      "by": "Andrej Karpathy",
+      "about": "Build a GPT from an empty file.",
+      "link": "https://karpathy.ai/zero-to-hero.html"
+    },
+    {
+      "title": "Practical Deep Learning for Coders",
+      "by": "fast.ai",
+      "about": "Train useful models in the first lesson.",
+      "link": "https://course.fast.ai/"
+    },
+    {
+      "title": "CS231n",
+      "by": "Stanford",
+      "about": "Deep learning for computer vision.",
+      "link": "https://cs231n.stanford.edu/"
+    },
+    {
+      "title": "CS224N",
+      "by": "Stanford",
+      "about": "Natural language processing with deep learning.",
+      "link": "https://web.stanford.edu/class/cs224n/"
+    },
+    {
+      "title": "Dive into Deep Learning",
+      "by": "Open textbook",
+      "about": "Theory next to code you can run.",
+      "link": "https://d2l.ai/"
+    },
+    {
+      "title": "Interpretable Machine Learning",
+      "by": "Christoph Molnar",
+      "about": "The book to read before an XAI Spotlight.",
+      "link": "https://christophm.github.io/interpretable-ml-book/"
+    },
+    {
+      "title": "MLOps Zoomcamp",
+      "by": "DataTalks.Club",
+      "about": "Take a model from notebook to production.",
+      "link": "https://github.com/DataTalksClub/mlops-zoomcamp"
+    },
+    {
+      "title": "NPTEL",
+      "by": "IITs and IISc",
+      "about": "Indian university courses, free to watch.",
+      "link": "https://nptel.ac.in/"
+    }
+  ],
+  "research": {
+    "steps": [
+      {
+        "title": "Skim, five minutes",
+        "text": "Read the title, abstract, headings and conclusion. Decide if it is worth more time."
+      },
+      {
+        "title": "Read, one hour",
+        "text": "Study the figures and the main idea. Skip the proofs. Note what you do not understand."
+      },
+      {
+        "title": "Rebuild, a few hours",
+        "text": "Try to recreate the result in your head or in code. This is where the gaps show."
+      }
+    ],
+    "stepsSource": {
+      "title": "How to Read a Paper, by S. Keshav",
+      "link": "https://web.stanford.edu/class/ee384m/Handouts/HowtoReadPaper.pdf"
+    },
+    "questions": [
+      "How well do today’s language models understand Manipuri, and where do they fail?",
+      "Do two explanation methods agree on the same prediction? When they disagree, which one is right?",
+      "How small can a model get before it stops being useful for one real task?",
+      "Does an assistant stay accurate when a question is spread over several messages?"
+    ],
+    "places": [
+      {
+        "title": "Hugging Face Papers",
+        "about": "New papers picked by the community each day",
+        "link": "https://huggingface.co/papers"
+      },
+      {
+        "title": "OpenReview",
+        "about": "Papers with their public peer reviews",
+        "link": "https://openreview.net/"
+      },
+      {
+        "title": "arXiv, machine learning",
+        "about": "Every new preprint",
+        "link": "https://arxiv.org/list/cs.LG/recent"
+      },
+      {
+        "title": "Transformer Circuits",
+        "about": "Research on what happens inside language models",
+        "link": "https://transformer-circuits.pub/"
+      },
+      {
+        "title": "Distill",
+        "about": "Interactive explanations, no longer updated but still excellent",
+        "link": "https://distill.pub/"
+      },
+      {
+        "title": "AIKosh",
+        "about": "Indian government datasets and models",
+        "link": "https://aikosh.indiaai.gov.in/"
+      }
+    ]
+  }
 }
