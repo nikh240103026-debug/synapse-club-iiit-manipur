@@ -3,6 +3,7 @@ import events from '../data/hackathondata.json';
 import leaderboard from '../data/leaderboard.json';
 import { sessions, formatDate } from './schedule';
 import { NOTES_URL } from './links';
+import { programmes, linkOf } from './programmes';
 import { REGIONS } from './regions';
 
 export const SIZE = 860;
@@ -21,7 +22,12 @@ const content = {
   calendar: sessions.slice(-10).map((s) => ({
     title: s.title, detail: formatDate(s.date), to: `/calendar?session=${s.id}`, weight: (s.endsAt - s.startsAt) / 5400000,
   })),
+  programmes: programmes.map((p) => ({ title: p.name, detail: p.tagline, to: linkOf(p), weight: 0.8 })),
   resources: [
+    { title: 'Skills in demand', detail: 'What employers ask for', to: '/resources#skills', weight: 1 },
+    { title: 'Project ideas', detail: 'Work that proves skill', to: '/resources#projects', weight: 1 },
+    { title: 'Paper shelf', detail: 'Research worth reading', to: '/resources#papers', weight: 1 },
+    { title: 'Free courses', detail: 'Courses and books', to: '/resources#courses', weight: 0.8 },
     { title: 'All session notes', detail: 'GitHub repository', to: NOTES_URL, weight: 0.8 },
     { title: 'Neural lab', detail: 'Train a network', to: '/#lab', weight: 0.8 },
   ],
@@ -32,7 +38,7 @@ const content = {
     title: m.name, detail: `#${m.rank} this week, ${m.points} XP`, to: '/leaderboard', weight: m.points / top,
   })),
 };
-const SHARE = { team: 1.15, calendar: 1, resources: 1.7, events: 1.7, leaderboard: 1 };
+const SHARE = { team: 1.15, calendar: 1, programmes: 1.25, resources: 1.25, events: 1.7, leaderboard: 1 };
 
 const at = (r, deg) => {
   const a = ((deg - 90) * Math.PI) / 180;
@@ -82,6 +88,7 @@ nodes.forEach((n) => {
   const i = Number(n.id.split('-')[1]);
   if (n.region === 'team') wire.push([n, pick('calendar', i * 3 + 1)], [n, pick('events', i)], [n, pick('leaderboard', i * 7 + 2)]);
   if (n.region === 'calendar') wire.push([n, pick('leaderboard', i * 3)], [n, pick('resources', i)]);
+  if (n.region === 'programmes') wire.push([n, pick('team', i * 3)], [n, pick('leaderboard', i * 2 + 1)]);
   if (n.region === 'leaderboard') wire.push([n, pick('events', i)]);
 });
 export const links = wire.map(([a, b]) => {
