@@ -32,7 +32,7 @@ const Navbar = () => {
           <Logo className="h-11 w-11 transition-colors group-hover:text-cobalt" />
           <span>
             <span className="block font-display text-xl font-extrabold leading-none tracking-tight">SYNAPSE</span>
-            <span className="mt-1 block text-[13px] leading-none text-muted">AI-ML-DS Club, IIITM</span>
+            <span className="mt-1 block whitespace-nowrap text-[13px] leading-none text-muted">AI-ML-DS Club, IIITM</span>
           </span>
         </Link>
 
@@ -44,7 +44,7 @@ const Navbar = () => {
               end={item.to === '/'}
               style={({ isActive }) => (isActive ? { background: toneOf(item.to).color, color: toneOf(item.to).on } : undefined)}
               className={({ isActive }) =>
-                `flex min-h-11 items-center rounded-2xl px-4 font-semibold transition-colors ${isActive ? '' : 'hover:bg-surface'}`
+                `flex min-h-11 items-center rounded-2xl px-3 font-semibold xl:px-4 transition-colors ${isActive ? '' : 'hover:bg-surface'}`
               }
             >
               {item.label}
@@ -61,7 +61,7 @@ const Navbar = () => {
           >
             <Search size={18} />
             <span className="hidden text-sm md:inline">Search</span>
-            <kbd className="hidden font-sans text-sm text-muted md:inline">Ctrl K</kbd>
+            <kbd className="hidden whitespace-nowrap font-sans text-sm text-muted xl:inline">Ctrl K</kbd>
           </button>
           <button
             type="button"
