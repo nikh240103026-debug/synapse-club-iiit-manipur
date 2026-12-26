@@ -68,12 +68,13 @@ export class MLP {
     return acts;
   }
 
-  /** One full-batch step. Returns mean cross-entropy loss and accuracy before the update. */
+  /** One full-batch step over [...inputs, label] rows. Returns mean cross-entropy loss and accuracy before the update. */
   train(rows, rate = 0.02) {
     let loss = 0;
     let right = 0;
-    for (const [x, y, label] of rows) {
-      const acts = this.forward([x, y]);
+    for (const row of rows) {
+      const label = row[row.length - 1];
+      const acts = this.forward(row.slice(0, -1));
       const p = acts.at(-1)[0];
       loss -= Math.log(Math.max(label ? p : 1 - p, 1e-9));
       right += p > 0.5 === (label === 1);
