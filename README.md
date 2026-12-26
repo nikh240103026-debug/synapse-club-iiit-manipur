@@ -6,7 +6,7 @@ The site of SYNAPSE, the AI-ML-DS club of IIIT Senapati, Manipur. Built with Rea
 npm install
 npm run dev       # local development
 npm run lint
-npm run build     # output in dist/, deployed by Netlify
+npm run build     # output in dist/, deployed by Vercel on every push to main
 ```
 
 ## Updating content
