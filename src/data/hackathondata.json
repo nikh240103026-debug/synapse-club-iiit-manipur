@@ -1,0 +1,102 @@
+{
+  "techspirit-2026": {
+    "name": "TechSprint GDG IIITM X SYNAPSE",
+    "date": "Jan 11, 2026",
+    "location": "IIIT Manipur",
+    "participants": 50,
+    "images": [],
+    "winners": [
+      {
+        "name": "Non_NULL_Pointers",
+        "rank": 1,
+        "prize": "PENDING"
+      },
+      {
+        "name": "Error 404",
+        "rank": 2,
+        "prize": "PENDING"
+      },
+      {
+        "name": "Team Gamma",
+        "rank": 3,
+        "prize": "PENDING"
+      }
+    ],
+    "judges": [
+      "Dr. Aranya M.",
+      "Sarah Jenkins",
+      "Vikram Singh"
+    ],
+    "prizes": [
+      "Cash Rewards",
+      "Cloud Credits",
+      "Internship Opportunities"
+    ]
+  },
+  "gen-ai-stories": {
+    "name": "Gen AI Stories",
+    "date": "Nov 2025",
+    "location": "Online",
+    "participants": 32,
+    "images": [],
+    "winners": [
+      {
+        "name": "Krishna Kumar",
+        "rank": 1,
+        "prize": "Gemini Goodies"
+      }
+    ],
+    "judges": [
+      "Shivam Kumar",
+      "Google Dev Team"
+    ],
+    "prizes": [
+      "Gemini Goodies",
+      "Exclusive Certificates"
+    ]
+  },
+  "24-AI": {
+    "name": "24-Hours AI Hackathon",
+    "date": "31st Jan 2026",
+    "location": "Offline",
+    "participants": "28 TEAMS",
+    "images": [
+      "https://res.cloudinary.com/dns60znh3/image/upload/SynapseAIhackathon1_svlw99.jpg",
+      "https://res.cloudinary.com/dns60znh3/image/upload/v1770475701/SynapseAIhackathon02_hng2ec.jpg",
+      "https://res.cloudinary.com/dns60znh3/image/upload/v1770475265/SynapseAIhackathon2_cvrc1w.jpg",
+      "https://res.cloudinary.com/dns60znh3/image/upload/v1770475264/SynapseAIhackathon3_prnwlr.jpg",
+      "https://res.cloudinary.com/dns60znh3/image/upload/v1770475263/SynapseAIhackathon4_bjzm0e.jpg",
+      "https://res.cloudinary.com/dns60znh3/image/upload/v1770475263/SynapseAIhackathon5_meoppn.jpg",
+      "https://res.cloudinary.com/dns60znh3/image/upload/v1770475262/SynapseAIhackathon6_kj7qkg.jpg",
+      "https://res.cloudinary.com/dns60znh3/image/upload/v1770475262/SynapseAIhackathon7_bm6yej.jpg",
+      "https://res.cloudinary.com/dns60znh3/image/upload/v1770475261/SynapseAIhackathon8_kpwupy.jpg",
+      "https://res.cloudinary.com/dns60znh3/image/upload/v1770475260/SynapseAIhackathon10_eiladj.jpg",
+      "https://res.cloudinary.com/dns60znh3/image/upload/v1770475260/SynapseAIhackathon9_uicqwy.jpg",
+      "https://res.cloudinary.com/dns60znh3/image/upload/v1770475260/SynapseAIhackathon11_bcarpd.jpg"
+    ],
+    "winners": [
+      {
+        "name": "BITSTORM",
+        "rank": 1,
+        "prize": "Amazon Alexa"
+      },
+      {
+        "name": "Non_NULL_Pointers",
+        "rank": 2,
+        "prize": "Gaming Keyboards"
+      },
+      {
+        "name": "Crown",
+        "rank": 3,
+        "prize": "Certificates"
+      }
+    ],
+    "judges": [
+      "Mr. Navanath Saharia"
+    ],
+    "prizes": [
+      "Tech Gadgets",
+      "Exclusive Certificates"
+    ]
+  }
+}
