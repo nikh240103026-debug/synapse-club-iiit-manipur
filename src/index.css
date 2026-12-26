@@ -19,6 +19,7 @@
   --color-sun: #ffc93c;      /* leaderboard */
   --color-mint: #3ddba4;     /* events */
   --color-sky: #7cc8ff;      /* resources */
+  --color-pink: #ff9fd6;     /* programmes */
 
   --animate-rise: rise 0.45s ease-out both;
   @keyframes rise {
