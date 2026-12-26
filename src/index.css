@@ -1,0 +1,115 @@
+@import "tailwindcss";
+@import "@fontsource-variable/funnel-display";
+@import "@fontsource-variable/funnel-sans";
+
+@theme {
+  --font-display: "Funnel Display Variable", "Segoe UI", sans-serif;
+  --font-sans: "Funnel Sans Variable", "Segoe UI", system-ui, sans-serif;
+
+  --color-paper: #ffffff;    /* page ground */
+  --color-surface: #f3f2f8;  /* neutral tiles */
+  --color-line: #dedce9;     /* hairlines */
+  --color-edge: #85829c;     /* control borders */
+  --color-ink: #15122e;      /* text */
+  --color-muted: #5b5873;    /* secondary text */
+
+  /* One colour per region of the site. See src/lib/regions.js. */
+  --color-cobalt: #3b30f0;   /* team, and the main action colour */
+  --color-coral: #ff6f61;    /* calendar */
+  --color-sun: #ffc93c;      /* leaderboard */
+  --color-mint: #3ddba4;     /* events */
+  --color-sky: #7cc8ff;      /* resources */
+
+  --animate-rise: rise 0.45s ease-out both;
+  @keyframes rise {
+    from { opacity: 0; }
+  }
+}
+
+@layer base {
+  html {
+    color-scheme: light;
+    background: var(--color-paper);
+    scroll-padding-top: 6rem;
+    /* Hold the page still: no edge bounce, no sideways drift, no shift when the scrollbar comes and goes. */
+    overflow-x: clip;
+    overscroll-behavior: none;
+    scrollbar-gutter: stable;
+  }
+  body { overflow-x: clip; overscroll-behavior: none; }
+  /* The page must not move behind search, the photo viewer or the mobile menu. */
+  html:has(dialog[open]), html:has(#mobile-menu) { overflow: hidden; }
+  h1, h2, h3 { text-wrap: balance; }
+  p { text-wrap: pretty; }
+  button, summary { cursor: pointer; }
+  :focus-visible { outline: 3px solid var(--color-ink); outline-offset: 3px; }
+  ::selection { background: var(--color-sun); color: var(--color-ink); }
+  dialog { margin: auto; }
+  dialog::backdrop { background: rgb(21 18 46 / 0.72); }
+}
+
+@layer components {
+  .wrap { width: 100%; max-width: 86rem; margin-inline: auto; padding-inline: clamp(1rem, 3vw, 2.5rem); }
+  .h1 { font: 700 clamp(2.75rem, 7vw, 5.75rem) / 0.95 var(--font-display); letter-spacing: -0.025em; }
+  .h2 { font: 700 clamp(1.9rem, 3.4vw, 3rem) / 1.04 var(--font-display); letter-spacing: -0.018em; }
+  .h3 { font: 650 1.3rem / 1.2 var(--font-display); letter-spacing: -0.005em; }
+
+  /* The basic building block: a flat, generously rounded colour field. */
+  .tile { border-radius: 2rem; padding: clamp(1.5rem, 2.6vw, 2.5rem); }
+
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem;
+    min-height: 3.25rem; padding: 0.6rem clamp(1rem, 4vw, 1.6rem); border-radius: 1rem;
+    font-weight: 650; transition: background-color 0.2s, color 0.2s, border-color 0.2s;
+  }
+  .btn-main { background: var(--color-cobalt); color: #fff; }
+  .btn-main:hover { background: var(--color-ink); }
+  .btn-dark { background: var(--color-ink); color: #fff; }
+  .btn-dark:hover { background: #fff; color: var(--color-ink); }
+  .btn-line { border: 2px solid var(--color-ink); }
+  .btn-line:hover { background: var(--color-ink); color: #fff; }
+
+  .link { display: inline-flex; align-items: center; gap: 0.4rem; min-height: 2.75rem; font-weight: 650; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 5px; }
+  .link:hover { text-decoration-thickness: 4px; }
+
+  .seg { display: inline-flex; flex-wrap: wrap; gap: 0.25rem; padding: 0.3rem; border-radius: 1.2rem; background: var(--color-surface); }
+  .seg button { min-height: 2.75rem; padding: 0 1.1rem; border-radius: 0.95rem; font-weight: 600; color: var(--color-muted); transition: color 0.2s, background-color 0.2s; }
+  .seg button:hover { color: var(--color-ink); }
+  .seg button[aria-pressed="true"] { background: var(--color-ink); color: #fff; }
+
+  .seg-dark { background: rgb(255 255 255 / 0.1); }
+  .seg-dark button { color: rgb(255 255 255 / 0.8); }
+  .seg-dark button:hover { color: #fff; }
+  .seg-dark button[aria-pressed="true"] { background: #fff; color: var(--color-ink); }
+
+  /* Member photos: rounded squares that lean towards the pointer. */
+  .profile { display: block; aspect-ratio: 1; perspective: 700px; }
+  .profile-card {
+    position: relative; display: block; height: 100%; overflow: hidden;
+    border-radius: clamp(0.75rem, 14%, 1.75rem); background: var(--color-line);
+    box-shadow: 0 0 0 0 var(--color-cobalt);
+    transform: rotateX(var(--tilt-x, 0deg)) rotateY(var(--tilt-y, 0deg));
+    transition: transform 0.25s ease-out, box-shadow 0.25s;
+  }
+  .profile img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.5s cubic-bezier(0.2, 0.7, 0.2, 1); }
+  @media (hover: hover) {
+    :is(.profile, .group):hover .profile-card { box-shadow: 0 0 0 4px var(--color-cobalt); }
+    :is(.profile, .group):hover .profile-card img { transform: scale(1.07); }
+  }
+  .group:focus-visible .profile-card { box-shadow: 0 0 0 4px var(--color-cobalt); }
+  .group:active .profile-card { transform: scale(0.96); }
+
+  /* Signals running along the connectome. */
+  .signal { stroke-dasharray: 0.001 2; stroke-dashoffset: 0; animation: signal 5s linear infinite; }
+  @keyframes signal {
+    0% { stroke-dashoffset: 0; opacity: 1; }
+    50% { stroke-dashoffset: -0.99; opacity: 1; }
+    54%, 100% { stroke-dashoffset: -0.99; opacity: 0; }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-rise { animation: none; }
+  .signal { display: none; }
+  *, ::before, ::after { transition-duration: 0.01ms !important; }
+}
