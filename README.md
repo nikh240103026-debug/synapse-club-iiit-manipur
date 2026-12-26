@@ -20,7 +20,11 @@ Everything editable lives in `src/data`. Use `"#"` or `null` for links you don't
 | `leaderboard.json` | Weekly and monthly rankings, and the past events list. A `winner` of `UPCOMING` marks a future event. |
 | `hackathondata.json` | Event pages, keyed by the `slug` used in `leaderboard.json`. `images` must be public URLs. |
 | `team.json` | Core team and past leadership. |
-| `resources.json` | Session notes (add a `link` to make one downloadable) and external links. |
+| `programmes.json` | The Programmes page. Entries with `published: false` are drafts and stay hidden. A point rule appears once `points` is a number. |
+| `resources.json` | Session notes (add a `link` to make one downloadable), external links, free courses, and the research section. |
+| `skills.json` | Skill demand figures, with sources. Update `survey`, `stats` and `checked` together, about every six months. |
+| `projects.json` | Project ideas by level, and the sharing checklist. |
+| `papers.json` | The paper shelf. A new `topic` adds a filter by itself. |
 
 ### Team photos
 
