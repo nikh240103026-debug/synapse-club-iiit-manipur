@@ -1,0 +1,16 @@
+/src
+  /components
+     Navbar.jsx
+     Footer.jsx
+     LeaderboardTable.jsx
+  /data              <-- THIS IS YOUR "DATABASE"
+     announcements.json
+     team.json
+     leaderboard.json
+     resources.json
+  /pages
+     Home.jsx
+     Team.jsx
+     Leaderboard.jsx
+     Resources.jsx
+  App.jsx
