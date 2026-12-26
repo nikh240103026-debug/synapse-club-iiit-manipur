@@ -2,7 +2,11 @@
 export const hasLink = (url) => Boolean(url) && url !== '#';
 export const isExternal = (url) => /^https?:/.test(url);
 
-export const CONTACT_EMAIL = 'shiv230102037@iiitmanipur.ac.in';
+/** People listed under Contact in the footer. */
+export const CONTACTS = [
+  { name: 'Nikhil Raj', role: 'Senior Member', email: 'nikh240103026@iiitmanipur.ac.in', linkedin: 'https://www.linkedin.com/in/nikhil-raj-bb8676320' },
+  { name: 'Saurabh Sati', role: 'Senior Member', email: 'saur240103024@iiitmanipur.ac.in', linkedin: 'https://www.linkedin.com/in/saurabh-sati-709b09313/' },
+];
 export const LINKEDIN_URL = 'https://www.linkedin.com/in/synapse-iiitm-b57800290/';
 export const NOTES_URL = 'https://github.com/PhoenixSO/Synapse_Notes';
 

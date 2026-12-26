@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom';
 import { Github, Linkedin, Mail } from 'lucide-react';
 import Logo from './Logo';
-import { CONTACT_EMAIL, LINKEDIN_URL, NAV, NOTES_URL } from '../lib/links';
+import { CONTACTS, LINKEDIN_URL, NAV, NOTES_URL } from '../lib/links';
 
 const row = 'inline-flex min-h-11 items-center gap-2 text-white/80 transition-colors hover:text-sun';
 
@@ -29,14 +29,21 @@ const Footer = () => (
       <div>
         <h2 className="h3 mb-2">Contact</h2>
         <ul>
-          <li>
-            <a href={`mailto:${CONTACT_EMAIL}`} className={`${row} break-all`}>
-              <Mail size={18} className="shrink-0" /> {CONTACT_EMAIL}
-            </a>
-          </li>
-          <li>
+          {CONTACTS.map((p) => (
+            <li key={p.email} className="mb-4">
+              <p><span className="font-semibold">{p.name}</span>, <span className="text-white/80">{p.role}</span></p>
+              <a href={`mailto:${p.email}`} className={`${row} break-all`}>
+                <Mail size={18} className="shrink-0" /> {p.email}
+              </a>
+              <br />
+              <a href={p.linkedin} target="_blank" rel="noopener noreferrer" aria-label={`${p.name} on LinkedIn`} className={row}>
+                <Linkedin size={18} /> LinkedIn
+              </a>
+            </li>
+          ))}
+          <li className="border-t border-white/20 pt-2">
             <a href={LINKEDIN_URL} target="_blank" rel="noopener noreferrer" className={row}>
-              <Linkedin size={18} /> LinkedIn
+              <Linkedin size={18} /> SYNAPSE on LinkedIn
             </a>
           </li>
           <li>
