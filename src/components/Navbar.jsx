@@ -1,0 +1,104 @@
+import { useEffect, useState } from 'react';
+import { Link, NavLink } from 'react-router-dom';
+import { Menu, Search, X } from 'lucide-react';
+import Logo from './Logo';
+import CommandPalette from './CommandPalette';
+import { NAV } from '../lib/links';
+import { REGIONS } from '../lib/regions';
+
+const HOME = { color: '#15122e', on: '#ffffff' };
+const toneOf = (to) => REGIONS[to.slice(1)] ?? HOME;
+
+const Navbar = () => {
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [searchOpen, setSearchOpen] = useState(false);
+
+  useEffect(() => {
+    const onKey = (e) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        setSearchOpen((open) => !open);
+      }
+      if (e.key === 'Escape') setMenuOpen(false);
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, []);
+
+  return (
+    <header className="fixed inset-x-0 top-0 z-50 bg-paper">
+      <div className="wrap flex h-20 items-center justify-between gap-6">
+        <Link to="/" onClick={() => setMenuOpen(false)} className="group flex items-center gap-3">
+          <Logo className="h-11 w-11 transition-colors group-hover:text-cobalt" />
+          <span>
+            <span className="block font-display text-xl font-extrabold leading-none tracking-tight">SYNAPSE</span>
+            <span className="mt-1 block text-[13px] leading-none text-muted">AI-ML-DS Club, IIITM</span>
+          </span>
+        </Link>
+
+        <nav aria-label="Main" className="hidden items-center gap-1 lg:flex">
+          {NAV.map((item) => (
+            <NavLink
+              key={item.to}
+              to={item.to}
+              end={item.to === '/'}
+              style={({ isActive }) => (isActive ? { background: toneOf(item.to).color, color: toneOf(item.to).on } : undefined)}
+              className={({ isActive }) =>
+                `flex min-h-11 items-center rounded-2xl px-4 font-semibold transition-colors ${isActive ? '' : 'hover:bg-surface'}`
+              }
+            >
+              {item.label}
+            </NavLink>
+          ))}
+        </nav>
+
+        <div className="flex items-center gap-2">
+          <button
+            type="button"
+            onClick={() => setSearchOpen(true)}
+            aria-label="Search the site"
+            className="flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-2xl transition-colors hover:bg-line md:bg-surface md:px-4"
+          >
+            <Search size={18} />
+            <span className="hidden text-sm md:inline">Search</span>
+            <kbd className="hidden font-sans text-sm text-muted md:inline">Ctrl K</kbd>
+          </button>
+          <button
+            type="button"
+            onClick={() => setMenuOpen((open) => !open)}
+            aria-expanded={menuOpen}
+            aria-controls="mobile-menu"
+            aria-label={menuOpen ? 'Close menu' : 'Open menu'}
+            className="flex h-11 w-11 items-center justify-center lg:hidden"
+          >
+            {menuOpen ? <X /> : <Menu />}
+          </button>
+        </div>
+      </div>
+
+      {menuOpen && (
+        <nav id="mobile-menu" aria-label="Main" className="h-[calc(100dvh-5rem)] overflow-y-auto overscroll-contain bg-paper lg:hidden">
+          <ul className="wrap animate-rise space-y-2 py-2">
+            {NAV.map((item) => (
+              <li key={item.to}>
+                <NavLink
+                  to={item.to}
+                  end={item.to === '/'}
+                  onClick={() => setMenuOpen(false)}
+                  style={{ background: toneOf(item.to).color, color: toneOf(item.to).on }}
+                  className="block rounded-3xl px-6 py-5 font-display text-3xl font-bold tracking-tight"
+                >
+                  {item.label}
+                </NavLink>
+              </li>
+            ))}
+          </ul>
+        </nav>
+      )}
+
+      {searchOpen && <CommandPalette onClose={() => setSearchOpen(false)} />}
+    </header>
+  );
+};
+
+export default Navbar;
