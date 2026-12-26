@@ -1,0 +1,20 @@
+{
+  "sessionNotes": [
+    {
+      "id": 101,
+      "title": "Coming Soon",
+      "date": "Sept 2",
+      "fileType": "PDF",
+      "size": null,
+      "link": null
+    }
+  ],
+  "learning": [
+    {
+      "id": 201,
+      "title": "All session notes",
+      "type": "Repository",
+      "link": "https://github.com/PhoenixSO/Synapse_Notes"
+    }
+  ]
+}
