@@ -1,0 +1,249 @@
+[
+  {
+    "title": "Adam: A Method for Stochastic Optimization",
+    "authors": "Kingma and Ba",
+    "year": 2014,
+    "topic": "Foundations",
+    "why": "The optimiser that trains most networks, including the two on this site.",
+    "link": "https://arxiv.org/abs/1412.6980"
+  },
+  {
+    "title": "Deep Residual Learning for Image Recognition",
+    "authors": "He et al.",
+    "year": 2015,
+    "topic": "Foundations",
+    "why": "Skip connections, the trick that made very deep networks trainable.",
+    "link": "https://arxiv.org/abs/1512.03385"
+  },
+  {
+    "title": "Attention Is All You Need",
+    "authors": "Vaswani et al.",
+    "year": 2017,
+    "topic": "Foundations",
+    "why": "Introduces the transformer. Nearly every modern language model starts here.",
+    "link": "https://arxiv.org/abs/1706.03762"
+  },
+  {
+    "title": "Denoising Diffusion Probabilistic Models",
+    "authors": "Ho et al.",
+    "year": 2020,
+    "topic": "Foundations",
+    "why": "The recipe behind modern image generation: learn to remove noise.",
+    "link": "https://arxiv.org/abs/2006.11239"
+  },
+  {
+    "title": "An Image is Worth 16x16 Words",
+    "authors": "Dosovitskiy et al.",
+    "year": 2020,
+    "topic": "Foundations",
+    "why": "Cuts pictures into patches and reads them with a transformer.",
+    "link": "https://arxiv.org/abs/2010.11929"
+  },
+  {
+    "title": "Learning Transferable Visual Models From Natural Language Supervision",
+    "authors": "Radford et al.",
+    "year": 2021,
+    "topic": "Foundations",
+    "why": "CLIP: connects images and text in one shared space.",
+    "link": "https://arxiv.org/abs/2103.00020"
+  },
+  {
+    "title": "BERT: Pre-training of Deep Bidirectional Transformers",
+    "authors": "Devlin et al.",
+    "year": 2018,
+    "topic": "Language models",
+    "why": "Showed how far you get by pre-training first and adapting later.",
+    "link": "https://arxiv.org/abs/1810.04805"
+  },
+  {
+    "title": "Language Models are Few-Shot Learners",
+    "authors": "Brown et al.",
+    "year": 2020,
+    "topic": "Language models",
+    "why": "GPT-3: a large model can pick up a task from a few examples.",
+    "link": "https://arxiv.org/abs/2005.14165"
+  },
+  {
+    "title": "LoRA: Low-Rank Adaptation of Large Language Models",
+    "authors": "Hu et al.",
+    "year": 2021,
+    "topic": "Language models",
+    "why": "Fine-tune a big model by training only a small add-on.",
+    "link": "https://arxiv.org/abs/2106.09685"
+  },
+  {
+    "title": "Training language models to follow instructions with human feedback",
+    "authors": "Ouyang et al.",
+    "year": 2022,
+    "topic": "Language models",
+    "why": "InstructGPT: how human preferences turn a text predictor into an assistant.",
+    "link": "https://arxiv.org/abs/2203.02155"
+  },
+  {
+    "title": "Training Compute-Optimal Large Language Models",
+    "authors": "Hoffmann et al.",
+    "year": 2022,
+    "topic": "Language models",
+    "why": "How to split a training budget between model size and data.",
+    "link": "https://arxiv.org/abs/2203.15556"
+  },
+  {
+    "title": "IndicTrans2",
+    "authors": "Gala et al.",
+    "year": 2023,
+    "topic": "Language models",
+    "why": "Open translation for all 22 scheduled Indian languages, Manipuri included.",
+    "link": "https://arxiv.org/abs/2305.16307"
+  },
+  {
+    "title": "Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks",
+    "authors": "Lewis et al.",
+    "year": 2020,
+    "topic": "Agents and reasoning",
+    "why": "The original RAG paper: look it up, then answer.",
+    "link": "https://arxiv.org/abs/2005.11401"
+  },
+  {
+    "title": "Chain-of-Thought Prompting Elicits Reasoning",
+    "authors": "Wei et al.",
+    "year": 2022,
+    "topic": "Agents and reasoning",
+    "why": "Showing the steps in the prompt makes large models reason better.",
+    "link": "https://arxiv.org/abs/2201.11903"
+  },
+  {
+    "title": "ReAct: Synergizing Reasoning and Acting",
+    "authors": "Yao et al.",
+    "year": 2022,
+    "topic": "Agents and reasoning",
+    "why": "Think, act, observe, repeat: the loop behind many AI agents.",
+    "link": "https://arxiv.org/abs/2210.03629"
+  },
+  {
+    "title": "Lost in the Middle",
+    "authors": "Liu et al.",
+    "year": 2023,
+    "topic": "Agents and reasoning",
+    "why": "Models tend to miss facts placed in the middle of a long input.",
+    "link": "https://arxiv.org/abs/2307.03172"
+  },
+  {
+    "title": "SWE-bench",
+    "authors": "Jimenez et al.",
+    "year": 2023,
+    "topic": "Agents and reasoning",
+    "why": "Tests whether models can fix real GitHub issues.",
+    "link": "https://arxiv.org/abs/2310.06770"
+  },
+  {
+    "title": "DeepSeek-R1",
+    "authors": "DeepSeek-AI",
+    "year": 2025,
+    "topic": "Agents and reasoning",
+    "why": "Trains reasoning with reinforcement learning, and explains how.",
+    "link": "https://arxiv.org/abs/2501.12948"
+  },
+  {
+    "title": "\"Why Should I Trust You?\"",
+    "authors": "Ribeiro et al.",
+    "year": 2016,
+    "topic": "Explainable AI",
+    "why": "LIME: explain one prediction with a simple local model.",
+    "link": "https://arxiv.org/abs/1602.04938"
+  },
+  {
+    "title": "Grad-CAM",
+    "authors": "Selvaraju et al.",
+    "year": 2016,
+    "topic": "Explainable AI",
+    "why": "Highlights the part of an image that drove a decision.",
+    "link": "https://arxiv.org/abs/1610.02391"
+  },
+  {
+    "title": "A Unified Approach to Interpreting Model Predictions",
+    "authors": "Lundberg and Lee",
+    "year": 2017,
+    "topic": "Explainable AI",
+    "why": "SHAP: shares the credit for a prediction fairly between features.",
+    "link": "https://arxiv.org/abs/1705.07874"
+  },
+  {
+    "title": "Axiomatic Attribution for Deep Networks",
+    "authors": "Sundararajan et al.",
+    "year": 2017,
+    "topic": "Explainable AI",
+    "why": "Integrated gradients, built from rules a good explanation should obey.",
+    "link": "https://arxiv.org/abs/1703.01365"
+  },
+  {
+    "title": "Mechanistic Interpretability for Transformer-Based Language Models",
+    "authors": "Rai et al.",
+    "year": 2024,
+    "topic": "Explainable AI",
+    "why": "A practical survey of how researchers open up language models.",
+    "link": "https://arxiv.org/abs/2407.02646"
+  },
+  {
+    "title": "The Obfuscation Atlas",
+    "authors": "Taufeeque et al.",
+    "year": 2026,
+    "topic": "Explainable AI",
+    "why": "What happens when a model is trained against a lie detector.",
+    "link": "https://arxiv.org/abs/2602.15515",
+    "award": "ICML 2026, honorable mention"
+  },
+  {
+    "title": "LLMs Get Lost In Multi-Turn Conversation",
+    "authors": "Laban et al.",
+    "year": 2025,
+    "topic": "2026 winners",
+    "why": "Models become less reliable when a request arrives over several messages.",
+    "link": "https://arxiv.org/abs/2505.06120",
+    "award": "ICLR 2026, outstanding paper"
+  },
+  {
+    "title": "Transformers are Inherently Succinct",
+    "authors": "Bergsträßer et al.",
+    "year": 2025,
+    "topic": "2026 winners",
+    "why": "A new view of transformer power: how compactly they can express an idea.",
+    "link": "https://arxiv.org/abs/2510.19315",
+    "award": "ICLR 2026, outstanding paper"
+  },
+  {
+    "title": "The Flexibility Trap",
+    "authors": "Ni et al.",
+    "year": 2026,
+    "topic": "2026 winners",
+    "why": "Diffusion language models can use their freedom to dodge the hard words.",
+    "link": "https://arxiv.org/abs/2601.15165",
+    "award": "ICML 2026, outstanding paper"
+  },
+  {
+    "title": "Nemotron-Cascade",
+    "authors": "NVIDIA researchers",
+    "year": 2026,
+    "topic": "2026 winners",
+    "why": "Trains a reasoning model one subject at a time.",
+    "link": "https://openreview.net/forum?id=96v36aMNTx",
+    "award": "NeurIPS 2026, best paper"
+  },
+  {
+    "title": "Targeted Review for AI-Assisted Biodiversity Surveys",
+    "authors": "Haucke et al.",
+    "year": 2026,
+    "topic": "2026 winners",
+    "why": "Picks the wildlife detections most worth an expert’s time.",
+    "link": "https://openreview.net/forum?id=5ZEdikiayy",
+    "award": "NeurIPS 2026, best paper"
+  },
+  {
+    "title": "MoveBench",
+    "authors": "Kay et al.",
+    "year": 2026,
+    "topic": "2026 winners",
+    "why": "Forecasts where animals go next, across 110 species.",
+    "link": "https://openreview.net/forum?id=6ss3Wyzv27",
+    "award": "NeurIPS 2026, best paper (datasets)"
+  }
+]
