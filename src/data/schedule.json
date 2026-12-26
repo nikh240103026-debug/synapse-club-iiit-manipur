@@ -1,0 +1,22 @@
+{
+  "timezone": "+05:30",
+  "calendarEnd": "2027-12",
+  "categories": [
+    { "id": "intro", "label": "Induction" },
+    { "id": "python", "label": "Python" },
+    { "id": "ai-ml", "label": "AI & LLMs" },
+    { "id": "case-study", "label": "Case study" }
+  ],
+  "sessions": [
+    { "date": "2026-08-31", "start": "17:00", "end": "18:30", "title": "Introduction to the club and AI", "category": "intro", "track": "Club induction" },
+    { "date": "2026-09-01", "start": "17:00", "end": "18:30", "title": "Intro to Python", "category": "python", "track": "Python basics" },
+    { "date": "2026-09-05", "start": "17:00", "end": "18:30", "title": "Variables, data types and mathematical operations", "category": "python", "track": "Python basics" },
+    { "date": "2026-09-06", "start": "17:00", "end": "18:30", "title": "Input casting and operators", "category": "python", "track": "Python basics" },
+    { "date": "2026-09-08", "start": "17:00", "end": "18:00", "title": "Special session", "category": "ai-ml", "track": "AI/ML" },
+    { "date": "2026-09-12", "start": "17:00", "end": "18:30", "title": "Conditions and iterative statements in Python", "category": "python", "track": "Python basics" },
+    { "date": "2026-09-13", "start": "17:00", "end": "18:30", "title": "Nested statements and exception handling", "category": "python", "track": "Python core" },
+    { "date": "2026-09-19", "start": "17:00", "end": "18:30", "title": "Lists and tuples", "category": "python", "track": "Python core" },
+    { "date": "2026-09-20", "start": "17:00", "end": "18:30", "title": "Dictionaries, sets and string slicing", "category": "python", "track": "Python core" },
+    { "date": "2026-09-29", "start": "17:00", "end": "18:00", "title": "Special session", "category": "ai-ml", "track": "AI/ML" }
+  ]
+}
