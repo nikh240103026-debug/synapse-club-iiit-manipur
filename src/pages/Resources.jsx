@@ -8,24 +8,19 @@ import SmartLink from '../components/SmartLink';
 import resources from '../data/resources.json';
 import { hasLink } from '../lib/links';
 
-const Note = ({ note }) => {
-  const ready = hasLink(note.link);
-  const body = (
-    <>
-      <FileText className="mt-1 shrink-0 text-cobalt" aria-hidden="true" />
-      <span className="grow">
-        <span className="block text-xl font-semibold">{note.title}</span>
-        <span className="mt-1 block text-muted">{[note.date, note.fileType, note.size].filter(Boolean).join(', ')}</span>
-      </span>
-      {ready && <Download className="mt-1 shrink-0" aria-hidden="true" />}
-    </>
-  );
-  return ready ? (
-    <SmartLink to={note.link} className="flex gap-4 py-6 transition-colors hover:text-cobalt">{body}</SmartLink>
-  ) : (
-    <div className="flex gap-4 py-6">{body}</div>
-  );
-};
+/** Notes without a link are not published yet, so they stay hidden. */
+const notes = resources.sessionNotes.filter((n) => hasLink(n.link));
+
+const Note = ({ note }) => (
+  <SmartLink to={note.link} className="flex gap-4 py-6 transition-colors hover:text-cobalt">
+    <FileText className="mt-1 shrink-0 text-cobalt" aria-hidden="true" />
+    <span className="grow">
+      <span className="block text-xl font-semibold">{note.title}</span>
+      <span className="mt-1 block text-muted">{[note.date, note.fileType, note.size].filter(Boolean).join(', ')}</span>
+    </span>
+    <Download className="mt-1 shrink-0" aria-hidden="true" />
+  </SmartLink>
+);
 
 const SECTIONS = [
   ['skills', 'Skills in demand'],
@@ -109,9 +104,13 @@ const Resources = () => (
     <div id="notes" className="wrap grid gap-16 py-16 md:py-24 lg:grid-cols-[1fr_1.3fr] lg:gap-24">
       <section>
         <h2 className="h2">Session notes</h2>
-        <ul className="mt-8">
-          {resources.sessionNotes.map((n) => <li key={n.id} className="border-t border-line"><Note note={n} /></li>)}
-        </ul>
+        {notes.length > 0 ? (
+          <ul className="mt-8">
+            {notes.map((n) => <li key={n.id} className="border-t border-line"><Note note={n} /></li>)}
+          </ul>
+        ) : (
+          <p className="mt-6 max-w-md text-lg text-muted">Downloads will be listed here once they are published. Until then, use the notes repository.</p>
+        )}
       </section>
       <section>
         <h2 className="h2">External links</h2>

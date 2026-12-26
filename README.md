@@ -30,6 +30,10 @@ Everything editable lives in `src/data`. Use `"#"` or `null` for links you don't
 
 `image` is the full photo or poster in `public/team`. `portrait` is a square face crop (about 480 x 480) in `public/team/portraits`. Without a portrait, the member's initial is shown.
 
+## Student profiles
+
+College sign-in, GitHub milestones, skill tests and profile strength. They need a Supabase project and four environment variables: see [docs/STUDENT_PROFILES.md](docs/STUDENT_PROFILES.md).
+
 ## How the visuals work
 
 - `src/lib/connectome.js`: the circular map of the club. It is built from the data files, so new people, sessions and events appear by themselves.

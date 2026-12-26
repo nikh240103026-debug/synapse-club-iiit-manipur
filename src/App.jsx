@@ -12,6 +12,9 @@ const HackathonDetails = lazy(() => import('./pages/HackathonDetails'));
 const Programmes = lazy(() => import('./pages/Programmes'));
 const Resources = lazy(() => import('./pages/Resources'));
 const CalendarPage = lazy(() => import('./pages/CalendarPage'));
+const Students = lazy(() => import('./pages/Students'));
+const StudentPage = lazy(() => import('./pages/StudentPage'));
+const Profile = lazy(() => import('./pages/Profile'));
 const NotFound = lazy(() => import('./pages/NotFound'));
 
 const App = () => (
@@ -33,6 +36,9 @@ const App = () => (
               <Route path="/programmes" element={<Programmes />} />
               <Route path="/resources" element={<Resources />} />
               <Route path="/calendar" element={<CalendarPage />} />
+              <Route path="/students" element={<Students />} />
+              <Route path="/students/:handle" element={<StudentPage />} />
+              <Route path="/profile" element={<Profile />} />
               <Route path="*" element={<NotFound />} />
             </Routes>
           </Suspense>

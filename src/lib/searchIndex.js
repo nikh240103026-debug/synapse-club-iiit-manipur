@@ -6,11 +6,13 @@ import skills from '../data/skills.json';
 import projects from '../data/projects.json';
 import papers from '../data/papers.json';
 import { sessions, formatDate } from './schedule';
-import { NAV, hasLink } from './links';
+import { NAV, STUDENT_NAV, hasLink } from './links';
 import { programmes, linkOf } from './programmes';
 
 const entries = [
   ...NAV.map((p) => ({ kind: 'Page', title: p.label, detail: '', to: p.to })),
+  { kind: 'Page', title: STUDENT_NAV.label, detail: 'Profiles, levels and milestones', to: STUDENT_NAV.to },
+  { kind: 'Page', title: 'My profile', detail: 'Projects, skill tests and strength', to: '/profile' },
   { kind: 'Page', title: 'Neural lab', detail: 'Train a network in your browser', to: '/#lab' },
   { kind: 'Page', title: 'Past event winners', detail: 'Hackathons and competitions', to: '/leaderboard?tab=past-winners' },
   ...programmes.map((p) => ({

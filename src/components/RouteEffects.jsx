@@ -1,14 +1,17 @@
 import { useEffect } from 'react';
 import { useLocation } from 'react-router-dom';
 import events from '../data/hackathondata.json';
-import { NAV } from '../lib/links';
+import { NAV, STUDENT_NAV } from '../lib/links';
 
 const SITE = 'SYNAPSE | AI-ML-DS Club, IIIT Manipur';
 
+const PAGES = [...NAV, STUDENT_NAV, { to: '/profile', label: 'My profile' }];
+
 const titleFor = (pathname) => {
   const slug = pathname.match(/^\/leaderboard\/([^/]+)/)?.[1];
-  const name = slug ? events[slug]?.name : NAV.find((n) => n.to === pathname)?.label;
+  const name = slug ? events[slug]?.name : PAGES.find((n) => n.to === pathname)?.label;
   if (pathname === '/') return SITE;
+  if (pathname.startsWith('/students/')) return 'Student profile | SYNAPSE';
   return `${name ?? 'Page not found'} | SYNAPSE`;
 };
 

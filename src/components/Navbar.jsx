@@ -1,13 +1,14 @@
 import { useEffect, useState } from 'react';
 import { Link, NavLink } from 'react-router-dom';
-import { Menu, Search, X } from 'lucide-react';
+import { Menu, Search, UserRound, X } from 'lucide-react';
 import Logo from './Logo';
 import CommandPalette from './CommandPalette';
-import { NAV } from '../lib/links';
+import { NAV, STUDENT_NAV } from '../lib/links';
 import { REGIONS } from '../lib/regions';
 
 const HOME = { color: '#15122e', on: '#ffffff' };
-const toneOf = (to) => REGIONS[to.slice(1)] ?? HOME;
+const STUDENTS = REGIONS.leaderboard;
+const toneOf = (to) => (to === STUDENT_NAV.to ? STUDENTS : REGIONS[to.slice(1)] ?? HOME);
 
 const Navbar = () => {
   const [menuOpen, setMenuOpen] = useState(false);
@@ -60,9 +61,21 @@ const Navbar = () => {
             className="flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-2xl transition-colors hover:bg-line md:bg-surface md:px-4"
           >
             <Search size={18} />
-            <span className="hidden text-sm md:inline">Search</span>
+            <span className="hidden text-sm md:inline lg:hidden xl:inline">Search</span>
             <kbd className="hidden whitespace-nowrap font-sans text-sm text-muted xl:inline">Ctrl K</kbd>
           </button>
+          <NavLink
+            to={STUDENT_NAV.to}
+            onClick={() => setMenuOpen(false)}
+            aria-label="Student profiles"
+            title="Student profiles"
+            className={({ isActive }) =>
+              `flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-2xl font-semibold transition-colors xl:px-4 ${isActive ? 'bg-sun' : 'hover:bg-line md:bg-surface'}`
+            }
+          >
+            <UserRound size={18} />
+            <span className="hidden text-sm xl:inline">Students</span>
+          </NavLink>
           <button
             type="button"
             onClick={() => setMenuOpen((open) => !open)}
@@ -79,7 +92,7 @@ const Navbar = () => {
       {menuOpen && (
         <nav id="mobile-menu" aria-label="Main" className="h-[calc(100dvh-5rem)] overflow-y-auto overscroll-contain bg-paper lg:hidden">
           <ul className="wrap animate-rise space-y-2 py-2">
-            {NAV.map((item) => (
+            {[...NAV, STUDENT_NAV].map((item) => (
               <li key={item.to}>
                 <NavLink
                   to={item.to}

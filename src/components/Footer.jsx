@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom';
 import { Github, Linkedin, Mail } from 'lucide-react';
 import Logo from './Logo';
-import { CONTACTS, LINKEDIN_URL, NAV, NOTES_URL } from '../lib/links';
+import { CONTACTS, LINKEDIN_URL, NAV, NOTES_URL, STUDENT_NAV } from '../lib/links';
 
 const row = 'inline-flex min-h-11 items-center gap-2 text-white/80 transition-colors hover:text-sun';
 
@@ -19,7 +19,7 @@ const Footer = () => (
       <nav aria-label="Footer">
         <h2 className="h3 mb-2">Explore</h2>
         <ul>
-          {NAV.map((item) => (
+          {[...NAV, STUDENT_NAV].map((item) => (
             <li key={item.to}>
               <Link to={item.to} className={row}>{item.label}</Link>
             </li>
