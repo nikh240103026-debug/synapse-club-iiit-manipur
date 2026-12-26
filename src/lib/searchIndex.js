@@ -2,13 +2,20 @@ import team from '../data/team.json';
 import events from '../data/hackathondata.json';
 import leaderboard from '../data/leaderboard.json';
 import resources from '../data/resources.json';
+import skills from '../data/skills.json';
+import projects from '../data/projects.json';
+import papers from '../data/papers.json';
 import { sessions, formatDate } from './schedule';
 import { NAV, hasLink } from './links';
+import { programmes, linkOf } from './programmes';
 
 const entries = [
   ...NAV.map((p) => ({ kind: 'Page', title: p.label, detail: '', to: p.to })),
   { kind: 'Page', title: 'Neural lab', detail: 'Train a network in your browser', to: '/#lab' },
   { kind: 'Page', title: 'Past event winners', detail: 'Hackathons and competitions', to: '/leaderboard?tab=past-winners' },
+  ...programmes.map((p) => ({
+    kind: 'Programme', title: p.name, detail: p.tagline, to: linkOf(p), extra: `${p.description} ${p.topics?.join(' ') ?? ''}`,
+  })),
   ...Object.entries(events).map(([slug, e]) => ({
     kind: 'Event', title: e.name, detail: e.date, to: `/leaderboard/${slug}`,
     extra: e.winners.map((w) => w.name).join(' '),
@@ -28,6 +35,10 @@ const entries = [
   ...resources.learning
     .filter((r) => hasLink(r.link))
     .map((r) => ({ kind: 'Resource', title: r.title, detail: r.type, to: r.link })),
+  ...skills.skills.map((s) => ({ kind: 'Skill', title: s.name, detail: `In ${s.share}% of tech job ads`, to: '/resources#skills' })),
+  ...projects.projects.map((p) => ({ kind: 'Project', title: p.title, detail: p.level, to: '/resources#projects', extra: p.skills.join(' ') })),
+  ...papers.map((p) => ({ kind: 'Paper', title: p.title, detail: `${p.authors}, ${p.year}`, to: p.link, extra: `${p.topic} ${p.why}` })),
+  ...resources.courses.map((c) => ({ kind: 'Course', title: c.title, detail: c.by, to: c.link, extra: c.about })),
 ].map((e) => ({ ...e, haystack: `${e.title} ${e.detail} ${e.kind} ${e.extra ?? ''}`.toLowerCase() }));
 
 export const search = (query) => {
