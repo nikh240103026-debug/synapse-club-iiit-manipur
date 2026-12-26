@@ -8,6 +8,7 @@ export const NOTES_URL = 'https://github.com/PhoenixSO/Synapse_Notes';
 
 export const NAV = [
   { to: '/', label: 'Home' },
+  { to: '/programmes', label: 'Programmes' },
   { to: '/leaderboard', label: 'Leaderboard' },
   { to: '/resources', label: 'Resources' },
   { to: '/calendar', label: 'Calendar' },
