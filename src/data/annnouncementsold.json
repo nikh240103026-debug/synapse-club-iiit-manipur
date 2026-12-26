@@ -1,0 +1,23 @@
+[
+  {
+    "id": 1,
+    "date": "20 Dec 2025",
+    "title": "GenAI Workshop: Transformers Explained",
+    "priority": "high",
+    "link": "#"
+  },
+  {
+    "id": 2,
+    "date": "18 Dec 2025",
+    "title": "Hackathon 'NeuroLink' Registrations Closing",
+    "priority": "medium",
+    "link": "#"
+  },
+  {
+    "id": 3,
+    "date": "15 Dec 2025",
+    "title": "New Session Notes Uploaded: CNN Architecture",
+    "priority": "low",
+    "link": "#"
+  }
+]

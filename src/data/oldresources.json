@@ -1,0 +1,12 @@
+{
+  "sessionNotes": [
+    { "id": 101, "title": "Intro to Neural Networks", "date": "Oct 10", "fileType": "PDF", "size": "2.4 MB" },
+    { "id": 102, "title": "Backpropagation Math", "date": "Oct 17", "fileType": "PDF", "size": "1.8 MB" },
+    { "id": 103, "title": "Computer Vision Basics", "date": "Oct 24", "fileType": "PPT", "size": "5.1 MB" }
+  ],
+  "learning": [
+    { "id": 201, "title": "Fast.ai Course", "type": "Course", "link": "https://fast.ai" },
+    { "id": 202, "title": "Attention Is All You Need", "type": "Paper", "link": "#" },
+    { "id": 203, "title": "HuggingFace Documents", "type": "Docs", "link": "#" }
+  ]
+}

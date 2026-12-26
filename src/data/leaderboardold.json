@@ -1,0 +1,113 @@
+{
+  "weekly": [
+    {
+      "rank": 1,
+      "name": "Shalin Bera",
+      "points": 105,
+      "change": "new"
+    },
+    {
+      "rank": 2,
+      "name": "Manish Kumar",
+      "points": 95,
+      "change": "new"
+    },
+    {
+      "rank": 3,
+      "name": "Kammari Shiva",
+      "points": 80,
+      "change": "new"
+    },
+    {
+      "rank": 4,
+      "name": "Aarja Kumar",
+      "points": 80,
+      "change": "new"
+    },
+    {
+      "rank": 5,
+      "name": "Pallikonda Anand Kumar",
+      "points": 80,
+      "change": "new"
+    },
+    {
+      "rank": 6,
+      "name": "Ananya Shukla",
+      "points": 80,
+      "change": "new"
+    },
+    {
+      "rank": 7,
+      "name": "Suryansh Shukla",
+      "points": 80,
+      "change": "new"
+    },
+    {
+      "rank": 8,
+      "name": "Lakshmi Sree",
+      "points": 80,
+      "change": "new"
+    },
+    {
+      "rank": 9,
+      "name": "Mrityunjay Murari",
+      "points": 80,
+      "change": "new"
+    },
+    {
+      "rank": 10,
+      "name": "Mohammed Yasin E",
+      "points": 75,
+      "change": "new"
+    }
+  ],
+  "monthly": [
+    {
+      "rank": 1,
+      "name": "Shalin Bera",
+      "points": 105,
+      "change": "old"
+    },
+    {
+      "rank": 2,
+      "name": "Manish Kumar",
+      "points": 95,
+      "change": "old"
+    },
+    {
+      "rank": 3,
+      "name": "Ananya Shukla",
+      "points": 80,
+      "change": "old"
+    }
+  ],
+  "lastMonthTop3": [
+    {
+      "rank": 1,
+      "name": "Shaurya Gupta",
+      "points": 0
+    },
+    {
+      "rank": 2,
+      "name": "Zairik Quereshi",
+      "points": 0
+    },
+    {
+      "rank": 3,
+      "name": "Shivam Kumar",
+      "points": 0
+    }
+  ],
+  "contests": [
+    {
+      "name": "Gen AI Stories",
+      "winner": "Krishna Kumar",
+      "date": "Nov 2025"
+    },
+    {
+      "name": "TechSpirit GDG IIITM X SYNAPSE",
+      "winner": "ONGOING",
+      "date": "Jan 2025"
+    }
+  ]
+}
