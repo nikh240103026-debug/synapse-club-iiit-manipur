@@ -11,6 +11,8 @@ const Leaderboard = lazy(() => import('./pages/Leaderboard'));
 const HackathonDetails = lazy(() => import('./pages/HackathonDetails'));
 const Programmes = lazy(() => import('./pages/Programmes'));
 const Resources = lazy(() => import('./pages/Resources'));
+const Lifecycle = lazy(() => import('./pages/Lifecycle'));
+const LifecycleStage = lazy(() => import('./pages/LifecycleStage'));
 const CalendarPage = lazy(() => import('./pages/CalendarPage'));
 const Students = lazy(() => import('./pages/Students'));
 const StudentPage = lazy(() => import('./pages/StudentPage'));
@@ -37,6 +39,8 @@ const App = () => (
               <Route path="/leaderboard/:slug" element={<HackathonDetails />} />
               <Route path="/programmes" element={<Programmes />} />
               <Route path="/resources" element={<Resources />} />
+              <Route path="/mldlc" element={<Lifecycle />} />
+              <Route path="/mldlc/:stage" element={<LifecycleStage />} />
               <Route path="/calendar" element={<CalendarPage />} />
               <Route path="/students" element={<Students />} />
               <Route path="/students/:handle" element={<StudentPage />} />

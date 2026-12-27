@@ -3,6 +3,7 @@ import { useLocation } from 'react-router-dom';
 import { refreshAccess, track } from '../lib/access';
 import { NAV, STUDENT_NAV } from '../lib/links';
 import { content } from '../lib/content';
+import { LIFECYCLE, stageOf } from '../lib/lifecycle';
 
 const { events } = content;
 
@@ -14,6 +15,8 @@ const titleFor = (pathname) => {
   const slug = pathname.match(/^\/leaderboard\/([^/]+)/)?.[1];
   const name = slug ? events[slug]?.name : PAGES.find((n) => n.to === pathname)?.label;
   if (pathname === '/') return SITE;
+  if (pathname === LIFECYCLE.to) return `${LIFECYCLE.title} | SYNAPSE`;
+  if (pathname.startsWith('/mldlc/')) return `${stageOf(pathname.split('/')[2])?.name ?? 'Page not found'}, ML life cycle | SYNAPSE`;
   if (pathname.startsWith('/admin')) return 'Admin | SYNAPSE';
   if (pathname.startsWith('/students/')) return 'Student profile | SYNAPSE';
   return `${name ?? 'Page not found'} | SYNAPSE`;
