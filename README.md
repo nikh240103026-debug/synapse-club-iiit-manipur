@@ -37,6 +37,13 @@ The built-in content lives in `src/data`. Use `"#"` or `null` for links you don'
 
 College sign-in, GitHub milestones, skill tests and profile strength. They need a Supabase project and four environment variables: see [docs/STUDENT_PROFILES.md](docs/STUDENT_PROFILES.md).
 
+## ML life cycle notes (`/mldlc`)
+
+- `src/lib/lifecycle.js`: the 4 phases, 12 stages and 72 steps, with the preview texts.
+- `src/data/lifecycle/<stage>.js`: the notes. Each step is a list of blocks (text, table, code, flow, demo...). `src/components/lifecycle/Notes.jsx` shows every kind of block.
+- `src/data/lifecycle/code.json` and `rain.json`: code, printed output and results of the example project, produced by one run. Do not edit the outputs by hand.
+- `public/files/rain`: the same project to download. Weather data by Open-Meteo.com (ERA5), CC BY 4.0.
+
 ## How the visuals work
 
 - `src/lib/content.js`: loads what was published from the admin panel before the pages start, and falls back to the files. `src/lib/contentSchema.js` describes and checks every part.
