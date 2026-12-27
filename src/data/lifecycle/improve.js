@@ -1,0 +1,68 @@
+export default {
+  goal: 'By the end you can decide on evidence whether to retrain, how to compare the new model with the old one, and when to start again or stop.',
+  steps: {
+    diagnose: [
+      'The score has fallen. The reflex is to retrain. That helps in only one of the four usual cases.',
+      { table: [['Cause', 'Sign', 'Remedy'],
+        ['Broken data', 'Sudden, one column looks odd', 'Repair the source. **Do not retrain**'],
+        ['Faulty code', 'Since a release', 'Go back to the last version'],
+        ['The world has changed', 'Slow, or after a known event', 'Retrain on recent data'],
+        ['Only chance', 'The baseline is worse as well', 'Wait and keep watching']] },
+      { flow: [['Score falls', ''], ['Data in order?', 'If not, repair it'], ['Code unchanged?', 'If not, go back'], ['Baseline stable?', 'If not, wait'], ['Then', 'Retrain and compare']] },
+      { note: 'If you retrain while the cloud sensor sends zeros, the model learns that clouds mean nothing. When the sensor works again, the model is wrong a second time.', kind: 'trap' },
+    ],
+    feedback: [
+      'Real use brings what no dataset had: the hard cases. Collect them deliberately.',
+      { terms: [['Outcomes', 'Did it rain? Join them automatically with the forecasts.'], ['Corrections', 'A button "this was wrong" with an optional reason.'], ['Error analysis', 'Go through the 50 most expensive mistakes each month and sort them into groups.'], ['Active learning', 'Let people label the cases where the model is least sure. This teaches it more per label than random cases.']] },
+      { note: 'Beware of **feedback loops**. If a video site recommends only what was clicked, only the recommended videos can be clicked. The model then confirms itself. Show a small random share, so that you can still learn something new.', kind: 'trap' },
+      'Also ask the people themselves. "I stopped looking at it in July because it always warned" is a finding you will not see in any metric. In our project it would point to exactly the weakness that the slices showed.',
+    ],
+    retrain: [
+      'How often should you retrain? Do not guess. **Replay the past** and compare two strategies: one model from the end of 2017 that is never touched, and one that is retrained every January.',
+      { demo: 'replay' },
+      { code: 'improve-policy' },
+      'The result is a surprise for many: 0.1241 against 0.1236. Yearly retraining gains almost nothing here. The weather of Imphal follows much the same rules in 2025 as in 2017. The years differ far more from each other (2022 was hard for both) than the strategies do.',
+      { table: [['Trigger', 'Good for', 'Danger'], ['Schedule', 'Steady change', 'Effort without benefit, as here'], ['Drift or falling score', 'Sudden change', 'Needs reliable monitoring'], ['Enough new labels', 'Growing datasets', 'New data may be one-sided'], ['Known event', 'New sensor, new syllabus', 'Someone has to tell you']] },
+      'For spam or prices the answer can be completely different: there, a model may be old after a few weeks. The method stays the same. Replay, measure, then decide.',
+      { more: ['All data or only recent data?', [
+        { terms: [['Expanding window', 'Everything from the beginning. Best if the rules are stable. We used this.'], ['Sliding window', 'Only the last years. Best if old examples have become wrong.'], ['Weighted', 'Recent rows count more. A compromise, using `sample_weight`.']] },
+      ]] },
+    ],
+    compare: [
+      'The model in service is the **champion**. A new one is the **challenger**. It takes over only if it wins clearly on days that neither was trained on.',
+      { code: 'improve-gate' },
+      'The rule has two parts. The gain must be large enough to matter (`min_gain`), and it must not depend on a few lucky weeks (`low_end` above zero after resampling the weeks).',
+      { list: ['Logistic regression against a model that knows only today\'s rain: gain 0.0275, lower end 0.0192. **Promoted.**', 'Tuned boosting against logistic regression: gain 0.0017, lower end −0.0035. **Not promoted.** This is the tie from the tuning stage.'] },
+      { note: 'Look at the slices as well. A challenger that is better on average but worse in the weeks before the monsoon would be a step back for the farmer.', kind: 'key' },
+    ],
+    promote: [
+      'A **model registry** is a list of all versions with their status. The service always loads "the current one". Then a release, and also a step back, is one changed line.',
+      { table: [['Version', 'Trained on', 'Brier, 2022 to 2023', 'Status'], ['rain-v0', 'Average for the month', '0.160', 'Fallback'], ['rain-v1', '2015 to 2021, logistic', '0.136', 'In service'], ['rain-v2', '2015 to 2021, boosting', '0.135', 'Rejected: no clear gain']] },
+      { flow: [['Trigger', 'Time, drift or new labels'], ['Check data', 'Stop if a check fails'], ['Train', 'Same pipeline'], ['Compare', 'Champion or challenger'], ['Shadow, canary', 'Step by step'], ['In service', 'Old version stays ready']], loop: true },
+      'The whole chain can run automatically. This is what people mean by **MLOps**: version control, tests and automation for data and models, not only for code.',
+      { table: [['Level', 'How it feels'], ['0, by hand', 'Notebook, file by e-mail, nobody dares to touch it'], ['1, automatic training', 'One command creates a new, tested model'], ['2, automatic release', 'New data and code go through checks to the user, with a way back']] },
+      'A student project does not need level 2. Level 1 with a short README already puts you ahead of most.',
+    ],
+    restart: [
+      'Sometimes the model is not the problem, but the question. Then go back to the first stage, with everything you have learned.',
+      { list: ['**A better target:** the farmer does not need "rain tomorrow", but "a dry window of three hours".', '**Better data:** a rain gauge in the village or radar images. For the monsoon this would help more than any model.', '**A different product:** in July, a fixed rule "always cover" could be the more honest advice.'] },
+      'And sometimes it is right to stop. Switch a model off if nobody uses it, if a simple rule is just as good, if it does harm, or if nobody looks after it any more.',
+      { steps: ['Inform the people who use it, and say what comes next.', 'Replace it with the fallback before you remove it.', 'Keep the code, the model card and the lessons. Delete the personal data.', 'Write down why. The next team will be grateful.'] },
+      { flow: [['Improve', 'What did we learn?'], ['Frame', 'A sharper question'], ['Collect', 'The data that was missing'], ['Build', 'Again, and faster this time'], ['Deploy', 'Better than before']], loop: true },
+      { note: 'That is the whole cycle. The best way to understand it is to go round once with a small question of your own. Start with one page: the problem card.', kind: 'key' },
+    ],
+  },
+  mistakes: [
+    ['Retraining as a reflex', 'Find the cause first'],
+    ['Replacing the old model because the new one is newer', 'It must win on unseen data'],
+    ['Deleting the old version', 'Keep it ready for a step back'],
+    ['Never switching a model off', 'Check each year whether it is still needed'],
+  ],
+  check: ['The cause is known before retraining', 'Feedback flows back into the data', 'The retraining rhythm was tested on the past', 'A written rule decides between old and new', 'Going back takes minutes', 'It is clear when the model will be switched off'],
+  quiz: [
+    ['The score falls suddenly on a Tuesday and one column is 0 since then. What do you do?', ['Retrain with the new data', 'Repair the source and use the fallback until then', 'Choose a larger model'], 1, 'Training on broken data teaches the model the fault.'],
+    ['The challenger is better by 0.0017, but the lower end of the interval is negative. Promote it?', ['Yes, better is better', 'No, the gain may be chance', 'Only on weekends'], 1, 'Without clear evidence, the tested and simpler model stays.'],
+    ['Why show some random items in a recommender?', ['To confuse users', 'To learn about items the model would never show', 'To save computing time'], 1, 'Otherwise the model only collects data about its own suggestions.'],
+  ],
+  read: [['MLOps: continuous delivery for ML', 'https://cloud.google.com/architecture/mlops-continuous-delivery-and-automation-pipelines-in-machine-learning', 'Google\'s description of the three levels'], ['Made With ML', 'https://madewithml.com/', 'Free course through the whole cycle'], ['Designing Machine Learning Systems, notes', 'https://github.com/chiphuyen/dmls-book', 'Summary and links for Chip Huyen\'s book']],
+};
