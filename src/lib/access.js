@@ -42,4 +42,7 @@ export const track = (page) => {
   if (hasSession() && !page.startsWith('/admin')) rpc('track', { p_page: page }).catch(() => {});
 };
 
+/** The signed-in student's classes, newest first. Empty for visitors, and if it cannot be loaded. */
+export const loadAttendance = async () => (hasSession() ? rpc('my_attendance').catch(() => []) : []);
+
 export const can = (team, access) => Boolean(team?.access.includes(access));

@@ -1,6 +1,6 @@
 # Admin panel
 
-`/admin` is where the team manages students, messages, the calendar, website content and access.
+`/admin` is where the team manages students, messages, the calendar, attendance, website content and access.
 
 ## Turn it on
 
@@ -16,11 +16,23 @@ The first owner is set near the start of the admin section in `schema.sql`. That
 | --- | --- |
 | Designation only | A title on the person's profile. They cannot open the panel. |
 | Viewer | Sees students and their activity. |
-| Editor | Also messages, the calendar and website content. |
+| Editor | Also messages, the calendar, attendance and website content. |
 | Admin | Also edits, suspends and deletes students, gives access, and reads the log. |
 | Owner | Everything, always. |
 
 The boxes under a level can be changed for each person. Nobody below owner can act on someone at their own level or above, or give access they do not have. There is always at least one owner.
+
+## Attendance
+
+1. After a class, open **Attendance** and choose it. Classes come from the calendar and can be marked from the day they are held.
+2. Tick everyone who came and press **Save attendance**. Anyone left unticked is absent. Open the class again to correct it.
+3. **Export** saves the full register as a spreadsheet file.
+
+- Only students who have signed in on the site are on the list. If someone is missing, ask them to sign in at `/profile`, then press **Refresh list**. Your ticks are kept.
+- A class held before a student joined does not count against them. You can still tick them if they were there.
+- Students see their own record on their profile and on the calendar. It is never public and does not change their profile strength.
+- A register belongs to the class's date. If you change the date of a class that is already marked, its register stays on the old date: clear it there and mark the class again.
+- Existing editors and admins do not get this by themselves. An owner ticks **Mark attendance** for them under **Team and access**.
 
 ## Good to know
 

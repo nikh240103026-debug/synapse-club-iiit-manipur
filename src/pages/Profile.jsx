@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
+import Attendance from '../components/student/Attendance';
 import Messages from '../components/student/Messages';
 import Projects from '../components/student/Projects';
 import { Strength } from '../components/student/ProfileCard';
@@ -45,6 +46,7 @@ const Dashboard = ({ student, reload }) => {
       <Strength student={student} />
       <section className="tile bg-mint"><Projects student={student} onChange={reload} /></section>
       <section className="tile bg-sun"><SkillTests tests={student.tests} nextTest={student.nextTest} onChange={reload} /></section>
+      <Attendance />
       <Messages />
       <section className="tile"><Settings student={student} onChange={reload} /></section>
     </div>

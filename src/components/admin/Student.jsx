@@ -9,6 +9,7 @@ import { call } from '../../lib/supabase';
 import LevelTag from '../student/LevelTag';
 import { Activity } from '../student/ProfileCard';
 import Thread from './Thread';
+import { ClassList } from '../student/Attendance';
 import { Bars, Dialog, Tag, Waiting, danger, dark, input, plain } from './ui';
 
 const skillName = (id) => SKILLS.find((s) => s.id === id)?.name ?? id;
@@ -209,7 +210,7 @@ const Student = ({ team }) => {
   const may = can(team, 'students.edit') && !own && !above;
   const act = (question, name, args) => window.confirm(question) && run(async () => { await call(name, args); await reload(); return 'Done.'; });
   const tabs = [
-    ['work', 'Work'], ['activity', 'Activity'],
+    ['work', 'Work'], ['activity', 'Activity'], ['attendance', 'Attendance'],
     may && ['edit', 'Edit details'],
     can(team, 'messages') && ['messages', 'Messages'],
     ['notes', `Notes${student.notes.length ? ` (${student.notes.length})` : ''}`],
@@ -245,6 +246,7 @@ const Student = ({ team }) => {
       <p role="status" className="mb-4 font-semibold empty:hidden">{message ?? error}</p>
       {tab === 'work' && <Work student={student} may={may} act={act} />}
       {tab === 'activity' && <Timeline student={student} />}
+      {tab === 'attendance' && <div className="max-w-3xl"><ClassList classes={student.attendance ?? []} empty="No class has been marked for this student yet." /></div>}
       {tab === 'edit' && may && <Edit student={student} reload={reload} />}
       {tab === 'messages' && <div className="max-w-3xl"><Thread id={student.id} name={student.name} /></div>}
       {tab === 'notes' && <Notes student={student} reload={reload} may={can(team, 'students.edit')} />}

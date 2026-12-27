@@ -421,18 +421,38 @@ create table if not exists private.audit (
 );
 create index if not exists audit_target on private.audit (target_id);
 
+-- Attendance. A register belongs to a class by its date, because the calendar holds one class a day.
+-- The title is kept too, so the record still makes sense if the calendar changes later.
+create table if not exists private.registers (
+  day date primary key,
+  title text not null check (char_length(title) between 1 and 200),
+  saved_by text not null,
+  saved_at timestamptz not null
+);
+
+-- No row means the class does not count for that student, such as one held before they joined.
+create table if not exists private.attendance (
+  day date not null references private.registers (day) on delete cascade,
+  user_id uuid not null references private.profiles (id) on delete cascade,
+  present boolean not null,
+  primary key (day, user_id)
+);
+create index if not exists attendance_user on private.attendance (user_id);
+
 alter table private.visits enable row level security;
 alter table private.messages enable row level security;
 alter table private.notes enable row level security;
 alter table private.content enable row level security;
 alter table private.audit enable row level security;
+alter table private.registers enable row level security;
+alter table private.attendance enable row level security;
 
 create or replace function private.today() returns date
 language sql stable set search_path = '' as $$ select (now() at time zone 'Asia/Kolkata')::date; $$;
 
 create or replace function private.all_access() returns text[]
 language sql immutable set search_path = '' as $$
-  select array['students.view', 'students.edit', 'students.delete', 'messages', 'calendar', 'content', 'team', 'log'];
+  select array['students.view', 'students.edit', 'students.delete', 'messages', 'calendar', 'attendance', 'content', 'team', 'log'];
 $$;
 
 -- The caller's team record. Stops anyone without the given access.
@@ -520,6 +540,19 @@ begin
   insert into private.messages (user_id, from_team, body) values (v_me, false, trim(p_body));
 end $$;
 
+create or replace function private.attendance_of(p_user uuid) returns jsonb
+language sql stable security definer set search_path = '' as $$
+  select coalesce(jsonb_agg(jsonb_build_object('day', r.day, 'title', r.title, 'present', a.present) order by r.day desc), '[]')
+  from private.attendance a join private.registers r on r.day = a.day where a.user_id = p_user;
+$$;
+
+create or replace function public.my_attendance() returns jsonb
+language plpgsql security definer set search_path = '' as $$
+declare v_me uuid := private.me();
+begin
+  return private.attendance_of(v_me);
+end $$;
+
 -- Overview ----------------------------------------------------------------------------------------
 
 create or replace function public.admin_overview() returns jsonb
@@ -574,6 +607,7 @@ begin
       'attempts', (select coalesce(jsonb_agg(jsonb_build_object('id', a.id, 'skill', a.skill, 'startedAt', a.started_at,
           'submittedAt', a.submitted_at, 'score', a.score) order by a.started_at desc), '[]')
         from private.attempts a where a.user_id = p.id),
+      'attendance', private.attendance_of(p.id),
       'notes', (select coalesce(jsonb_agg(jsonb_build_object('id', n.id, 'author', n.author, 'body', n.body, 'at', n.added_at)
           order by n.added_at desc), '[]') from private.notes n where n.user_id = p.id),
       'pages', (select coalesce(jsonb_agg(jsonb_build_object('page', page, 'views', views, 'lastAt', last_at)), '[]') from (
@@ -683,6 +717,76 @@ declare s private.staff := private.need('students.edit');
 begin
   delete from private.notes where id = p_id and (author = s.email or s.level >= 3);
   if not found then raise exception 'Only its author or an admin can remove this note.'; end if;
+end $$;
+
+-- Attendance --------------------------------------------------------------------------------------
+
+-- Every saved register, and each student's record by date.
+create or replace function public.admin_attendance() returns jsonb
+language plpgsql security definer set search_path = '' as $$
+declare s private.staff := private.need('attendance');
+begin
+  return jsonb_build_object(
+    'registers', (select coalesce(jsonb_agg(jsonb_build_object('day', r.day, 'title', r.title,
+        'present', (select count(*) from private.attendance a where a.day = r.day and a.present),
+        'total', (select count(*) from private.attendance a where a.day = r.day)) order by r.day desc), '[]')
+      from private.registers r),
+    'students', (select coalesce(jsonb_agg(jsonb_build_object('id', p.id, 'name', p.name, 'email', u.email, 'branch', p.branch, 'batch', p.batch,
+        'days', (select coalesce(jsonb_object_agg(a.day, a.present), '{}') from private.attendance a where a.user_id = p.id)) order by p.name, u.email), '[]')
+      from private.profiles p join auth.users u on u.id = p.id where p.suspended_at is null));
+end $$;
+
+-- One class: who can be marked, and what is saved. "present" is null for a student with no record.
+create or replace function public.admin_register(p_day date) returns jsonb
+language plpgsql security definer set search_path = '' as $$
+declare s private.staff := private.need('attendance');
+begin
+  return jsonb_build_object(
+    'saved', (select jsonb_build_object('title', title, 'by', saved_by, 'at', saved_at) from private.registers where day = p_day),
+    'students', (select coalesce(jsonb_agg(jsonb_build_object('id', p.id, 'name', p.name, 'email', u.email, 'branch', p.branch, 'batch', p.batch,
+        'joinedAfter', (p.created_at at time zone 'Asia/Kolkata')::date > p_day, 'present', a.present) order by p.name, u.email), '[]')
+      from private.profiles p join auth.users u on u.id = p.id
+      left join private.attendance a on a.user_id = p.id and a.day = p_day where p.suspended_at is null));
+end $$;
+
+-- Refuses to save over a register that someone else saved after p_base.
+create or replace function private.lock_register(p_day date, p_base timestamptz) returns void
+language plpgsql security definer set search_path = '' as $$
+begin
+  perform pg_advisory_xact_lock(hashtext('register ' || p_day));
+  if (select saved_at from private.registers where day = p_day) is distinct from p_base then
+    raise exception 'Someone else changed this register while you had it open. Refresh the list, check it and save again.';
+  end if;
+end $$;
+
+-- p_absent is sent by the browser, so a student who signs up after the list was opened is not marked absent unseen.
+-- Suspended students are not on the list, so what was saved for them stays.
+create or replace function public.admin_save_register(p_day date, p_title text, p_present uuid[], p_absent uuid[], p_base timestamptz default null)
+returns void language plpgsql security definer set search_path = '' as $$
+declare s private.staff := private.need('attendance'); v_new boolean := p_base is null; v_present int; v_total int;
+begin
+  if p_day is null or p_day > private.today() then raise exception 'You can mark attendance from the day of the class.'; end if;
+  if char_length(trim(coalesce(p_title, ''))) not between 1 and 200 then raise exception 'This class has no title.'; end if;
+  perform private.lock_register(p_day, p_base);
+  insert into private.registers (day, title, saved_by, saved_at) values (p_day, trim(p_title), s.email, clock_timestamp())
+    on conflict (day) do update set title = excluded.title, saved_by = excluded.saved_by, saved_at = excluded.saved_at;
+  delete from private.attendance a using private.profiles p where a.day = p_day and p.id = a.user_id and p.suspended_at is null;
+  insert into private.attendance (day, user_id, present)
+    select p_day, id, id = any (coalesce(p_present, '{}')) from private.profiles
+    where suspended_at is null and id = any (coalesce(p_present, '{}') || coalesce(p_absent, '{}'));
+  select count(*) filter (where present), count(*) into v_present, v_total from private.attendance where day = p_day;
+  perform private.log(s, case when v_new then 'Marked attendance' else 'Changed attendance' end, trim(p_title), null,
+    p_day || ', ' || v_present || ' of ' || v_total || ' present');
+end $$;
+
+create or replace function public.admin_clear_register(p_day date, p_base timestamptz) returns void
+language plpgsql security definer set search_path = '' as $$
+declare s private.staff := private.need('attendance'); v_title text;
+begin
+  perform private.lock_register(p_day, p_base);
+  delete from private.registers where day = p_day returning title into v_title; -- the marks go with it
+  if v_title is null then raise exception 'Nothing is saved for this class.'; end if;
+  perform private.log(s, 'Cleared attendance', v_title, null, p_day::text);
 end $$;
 
 -- Messages ----------------------------------------------------------------------------------------
@@ -865,7 +969,9 @@ begin
     'admin_sign_out(uuid)', 'admin_delete_student(uuid, text)', 'admin_remove_project(uuid)', 'admin_reset_test(uuid)',
     'admin_add_note(uuid, text)', 'admin_remove_note(uuid)', 'admin_threads()', 'admin_thread(uuid)', 'admin_send(uuid[], text)',
     'admin_content(text)', 'admin_save_content(text, jsonb, int)', 'admin_team()', 'admin_save_member(text, text, int, text[])',
-    'admin_remove_member(text)', 'admin_log(bigint, text)', 'can_upload()', 'site_content()'] loop
+    'admin_remove_member(text)', 'admin_log(bigint, text)', 'can_upload()', 'site_content()',
+    'my_attendance()', 'admin_attendance()', 'admin_register(date)', 'admin_save_register(date, text, uuid[], uuid[], timestamptz)',
+    'admin_clear_register(date, timestamptz)'] loop
     execute format('revoke execute on function public.%s from public, anon, authenticated, service_role', f);
     execute format('grant execute on function public.%s to authenticated', f);
   end loop;

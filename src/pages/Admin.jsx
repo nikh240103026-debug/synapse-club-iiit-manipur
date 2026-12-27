@@ -1,11 +1,13 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, NavLink, Navigate, Route, Routes, useLocation } from 'react-router-dom';
-import { CalendarDays, LayoutDashboard, MessageSquare, PanelsTopLeft, ScrollText, ShieldCheck, Users } from 'lucide-react';
+import { CalendarDays, ClipboardCheck, LayoutDashboard, MessageSquare, PanelsTopLeft, ScrollText, ShieldCheck, Users } from 'lucide-react';
+import Attendance from '../components/admin/Attendance';
 import Calendar from '../components/admin/Calendar';
 import Content from '../components/admin/Content';
 import Log from '../components/admin/Log';
 import Messages from '../components/admin/Messages';
 import Overview from '../components/admin/Overview';
+import Register from '../components/admin/Register';
 import Student from '../components/admin/Student';
 import Students from '../components/admin/Students';
 import Team from '../components/admin/Team';
@@ -18,6 +20,7 @@ const SECTIONS = [
   { to: '/admin/students', label: 'Students', Icon: Users, access: 'students.view' },
   { to: '/admin/messages', label: 'Messages', Icon: MessageSquare, access: 'messages' },
   { to: '/admin/calendar', label: 'Calendar', Icon: CalendarDays, access: 'calendar' },
+  { to: '/admin/attendance', label: 'Attendance', Icon: ClipboardCheck, access: 'attendance' },
   { to: '/admin/content', label: 'Website', Icon: PanelsTopLeft, access: 'content' },
   { to: '/admin/team', label: 'Team and access', Icon: ShieldCheck, access: 'team' },
   { to: '/admin/log', label: 'Activity log', Icon: ScrollText, access: 'log' },
@@ -54,6 +57,8 @@ const Panel = ({ team }) => {
           <Route path="students/:id" element={guard('students.view', <Student team={team} />)} />
           <Route path="messages" element={guard('messages', <Messages team={team} />)} />
           <Route path="calendar" element={guard('calendar', <Calendar team={team} />)} />
+          <Route path="attendance" element={guard('attendance', <Attendance team={team} />)} />
+          <Route path="attendance/:day" element={guard('attendance', <Register />)} />
           <Route path="content/:id?" element={guard('content', <Content />)} />
           <Route path="team" element={guard('team', <Team team={team} />)} />
           <Route path="log" element={guard('log', <Log />)} />

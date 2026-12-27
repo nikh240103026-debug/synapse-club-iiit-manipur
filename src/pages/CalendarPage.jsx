@@ -1,8 +1,9 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { ChevronLeft, ChevronRight, Clock } from 'lucide-react';
+import { Check, ChevronLeft, ChevronRight, Clock, X } from 'lucide-react';
 import PageHeader from '../components/PageHeader';
 import SpikeTrain from '../components/SpikeTrain';
+import { loadAttendance } from '../lib/access';
 import {
   categories, sessions, isPast, nextSession, todayISO, monthGrid, monthKey, planningNote,
   formatDate, formatDay, formatWeekday, FIRST_MONTH, LAST_MONTH,
@@ -67,7 +68,7 @@ const MonthPicker = ({ month, setMonth }) => {
   );
 };
 
-const Month = ({ month, setMonth, selected, onSelect }) => {
+const Month = ({ month, setMonth, selected, onSelect, attended }) => {
   const today = todayISO();
   const step = 'flex h-11 w-11 items-center justify-center rounded-full border border-edge transition-colors enabled:hover:bg-ink enabled:hover:text-white disabled:opacity-35 disabled:cursor-default';
   return (
@@ -100,17 +101,26 @@ const Month = ({ month, setMonth, selected, onSelect }) => {
               key={iso}
               type="button"
               aria-pressed={selected === s.id}
-              aria-label={`${formatDate(iso)}: ${s.title}`}
+              aria-label={`${formatDate(iso)}: ${s.title}${iso in attended ? `. ${attended[iso] ? 'You attended' : 'You were absent'}` : ''}`}
               onClick={() => onSelect(s.id)}
               className={`${base} text-left transition-colors ${selected === s.id ? 'bg-coral' : 'bg-line hover:bg-edge/40'}`}
             >
               {number}
-              <span className={`h-2.5 w-2.5 rounded-full ${selected === s.id ? 'bg-ink' : dotOf(s.category)}`} />
+              <span className="flex h-4 items-center gap-1.5">
+                <span className={`h-2.5 w-2.5 rounded-full ${selected === s.id ? 'bg-ink' : dotOf(s.category)}`} />
+                {iso in attended && (attended[iso] ? <Check size={16} strokeWidth={3} /> : <X size={16} strokeWidth={3} />)}
+              </span>
               <span className="hidden w-full text-sm font-medium leading-tight [overflow-wrap:anywhere] md:line-clamp-3">{s.title}</span>
             </button>
           );
         })}
       </div>
+      {Object.keys(attended).length > 0 && (
+        <p className="mt-4 flex flex-wrap gap-x-6 gap-y-1 text-muted">
+          <span className="flex items-center gap-1.5"><Check size={16} strokeWidth={3} aria-hidden="true" /> You attended</span>
+          <span className="flex items-center gap-1.5"><X size={16} strokeWidth={3} aria-hidden="true" /> You were absent</span>
+        </p>
+      )}
     </section>
   );
 };
@@ -119,6 +129,10 @@ const CalendarPage = () => {
   const [params, setParams] = useSearchParams();
   const [filter, setFilter] = useState('all');
   const [listYear, setListYear] = useState(null);
+  const [attended, setAttended] = useState({}); // date: whether the signed-in student was there
+  useEffect(() => {
+    loadAttendance().then((classes) => setAttended(Object.fromEntries(classes.map((c) => [c.day, c.present]))));
+  }, []);
   const next = nextSession();
   const selected = sessions.find((s) => s.id === params.get('session')) ?? next ?? sessions.at(-1);
   // Null means "follow the selected session"; the arrows override it.
@@ -154,6 +168,12 @@ const CalendarPage = () => {
             <div>
               <p>{formatWeekday(selected.date)}, {formatDay(selected.date)} {selected.date.slice(0, 4)}, {selected.track}</p>
               <h2 className="h2 mt-1">{selected.title}</h2>
+              {selected.date in attended && (
+                <p className={`mt-3 inline-flex items-center gap-2 rounded-xl px-3 py-1 font-semibold ${attended[selected.date] ? 'bg-mint' : 'bg-line'}`}>
+                  {attended[selected.date] ? <Check size={18} aria-hidden="true" /> : <X size={18} aria-hidden="true" />}
+                  {attended[selected.date] ? 'You attended this class' : 'You were absent from this class'}
+                </p>
+              )}
             </div>
             <p className="flex items-center gap-2 text-lg font-semibold">
               <Clock size={20} aria-hidden="true" /> {selected.time}
@@ -164,7 +184,7 @@ const CalendarPage = () => {
       </section>
 
       <div className="wrap py-16 md:py-24">
-        <Month month={month} setMonth={setBrowsed} selected={selected.id} onSelect={select} />
+        <Month month={month} setMonth={setBrowsed} selected={selected.id} onSelect={select} attended={attended} />
 
         <section className="mt-24">
           <div className="flex flex-wrap items-end justify-between gap-6">

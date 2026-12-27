@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import { ChevronLeft, ChevronRight, Plus } from 'lucide-react';
+import { Link } from 'react-router-dom';
+import { ChevronLeft, ChevronRight, ClipboardCheck, Plus } from 'lucide-react';
 import { can } from '../../lib/access';
 import { useAction, useContent } from '../../lib/admin';
 import { SCHEMAS } from '../../lib/contentSchema';
@@ -62,6 +63,7 @@ const Session = ({ schedule, date, original, publish, team, onDone, onClose }) =
         {message && <p role="alert" className="font-semibold sm:col-span-3">{message}</p>}
         <div className="flex flex-wrap gap-3 sm:col-span-3">
           <button className={dark} disabled={busy}>{busy ? 'Publishing' : original ? 'Publish changes' : 'Publish session'}</button>
+          {original && original.date <= todayISO() && can(team, 'attendance') && <Link to={`/admin/attendance/${original.date}`} className={plain}><ClipboardCheck size={17} /> Attendance</Link>}
           {original && <button type="button" className={danger} disabled={busy} onClick={remove}>Remove session</button>}
         </div>
       </form>

@@ -10,15 +10,16 @@ export const ACCESS = {
   'students.delete': 'Delete student accounts',
   messages: 'Read and send messages',
   calendar: 'Change the calendar',
+  attendance: 'Mark attendance and see everyone’s record',
   content: 'Change website content',
   team: 'Give designations and access',
   log: 'See the activity log',
 };
-const EDITOR = ['students.view', 'messages', 'calendar', 'content'];
+const EDITOR = ['students.view', 'messages', 'calendar', 'attendance', 'content'];
 export const ACCESS_LEVELS = [
   { name: 'Designation only', about: 'A title on their profile. No admin panel.', access: [] },
   { name: 'Viewer', about: 'Looks, but changes nothing.', access: ['students.view'] },
-  { name: 'Editor', about: 'Runs the calendar, website and messages.', access: EDITOR },
+  { name: 'Editor', about: 'Runs the calendar, attendance, website and messages.', access: EDITOR },
   { name: 'Admin', about: 'Manages students and the team too.', access: Object.keys(ACCESS) },
   { name: 'Owner', about: 'Everything, always. Can manage other owners.', access: Object.keys(ACCESS) },
 ];
@@ -79,7 +80,7 @@ export const useUnsaved = (dirty) => {
     if (!dirty) return undefined;
     const onClick = (e) => {
       const a = e.target.closest?.('a[href]');
-      if (!a || a.target === '_blank' || window.confirm('Leave without publishing your changes?')) return;
+      if (!a || a.target === '_blank' || window.confirm('Leave without saving your changes?')) return;
       e.preventDefault();
       e.stopPropagation();
     };
