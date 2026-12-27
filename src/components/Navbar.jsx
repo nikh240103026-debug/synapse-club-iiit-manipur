@@ -6,10 +6,12 @@ import CommandPalette from './CommandPalette';
 import { useAccess } from '../lib/access';
 import { NAV, STUDENT_NAV } from '../lib/links';
 import { REGIONS } from '../lib/regions';
+import { LIFECYCLE } from '../lib/lifecycle';
 
 const HOME = { color: '#15122e', on: '#ffffff' };
 const STUDENTS = REGIONS.leaderboard;
-const toneOf = (to) => (to === STUDENT_NAV.to ? STUDENTS : REGIONS[to.slice(1)] ?? HOME);
+const EXTRA = { [STUDENT_NAV.to]: STUDENTS, [LIFECYCLE.to]: LIFECYCLE };
+const toneOf = (to) => EXTRA[to] ?? REGIONS[to.slice(1)] ?? HOME;
 
 const Navbar = () => {
   const [menuOpen, setMenuOpen] = useState(false);
@@ -40,7 +42,7 @@ const Navbar = () => {
           </span>
         </Link>
 
-        <nav aria-label="Main" className="hidden items-center gap-1 lg:flex">
+        <nav aria-label="Main" className="hidden items-center gap-1 min-[72rem]:flex">
           {NAV.map((item) => (
             <NavLink
               key={item.to}
@@ -48,7 +50,7 @@ const Navbar = () => {
               end={item.to === '/'}
               style={({ isActive }) => (isActive ? { background: toneOf(item.to).color, color: toneOf(item.to).on } : undefined)}
               className={({ isActive }) =>
-                `flex min-h-11 items-center rounded-2xl px-3 font-semibold xl:px-4 transition-colors ${isActive ? '' : 'hover:bg-surface'}`
+                `flex min-h-11 items-center rounded-2xl px-3 font-semibold transition-colors ${isActive ? '' : 'hover:bg-surface'}`
               }
             >
               {item.label}
@@ -64,8 +66,8 @@ const Navbar = () => {
             className="flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-2xl transition-colors hover:bg-line md:bg-surface md:px-4"
           >
             <Search size={18} />
-            <span className="hidden text-sm md:inline lg:hidden xl:inline">Search</span>
-            <kbd className="hidden whitespace-nowrap font-sans text-sm text-muted xl:inline">Ctrl K</kbd>
+            <span className="hidden text-sm md:inline min-[72rem]:hidden min-[88rem]:inline">Search</span>
+            <kbd className="hidden whitespace-nowrap font-sans text-sm text-muted min-[88rem]:inline">Ctrl K</kbd>
           </button>
           {team?.level > 0 && (
             <NavLink
@@ -74,11 +76,11 @@ const Navbar = () => {
               aria-label="Admin panel"
               title="Admin panel"
               className={({ isActive }) =>
-                `flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-2xl font-semibold transition-colors xl:px-4 ${isActive ? 'bg-ink text-white' : 'hover:bg-line md:bg-surface'}`
+                `flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-2xl font-semibold transition-colors min-[88rem]:px-4 ${isActive ? 'bg-ink text-white' : 'hover:bg-line md:bg-surface'}`
               }
             >
               <ShieldCheck size={18} />
-              <span className="hidden text-sm xl:inline">Admin</span>
+              <span className="hidden text-sm min-[88rem]:inline">Admin</span>
             </NavLink>
           )}
           <NavLink
@@ -87,11 +89,11 @@ const Navbar = () => {
             aria-label={profile.label}
             title={profile.label}
             className={({ isActive }) =>
-              `relative flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-2xl font-semibold transition-colors xl:px-4 ${isActive ? 'bg-sun' : 'hover:bg-line md:bg-surface'}`
+              `relative flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-2xl font-semibold transition-colors min-[88rem]:px-4 ${isActive ? 'bg-sun' : 'hover:bg-line md:bg-surface'}`
             }
           >
             <UserRound size={18} />
-            <span className="hidden text-sm xl:inline">{signedIn ? 'Profile' : 'Students'}</span>
+            <span className="hidden text-sm min-[88rem]:inline">{signedIn ? 'Profile' : 'Students'}</span>
             {unread > 0 && <span className="absolute -right-1 -top-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-cobalt px-1 text-xs font-bold text-white" aria-hidden="true">{unread}</span>}
           </NavLink>
           <button
@@ -100,7 +102,7 @@ const Navbar = () => {
             aria-expanded={menuOpen}
             aria-controls="mobile-menu"
             aria-label={menuOpen ? 'Close menu' : 'Open menu'}
-            className="flex h-11 w-11 items-center justify-center lg:hidden"
+            className="flex h-11 w-11 items-center justify-center min-[72rem]:hidden"
           >
             {menuOpen ? <X /> : <Menu />}
           </button>
@@ -108,7 +110,7 @@ const Navbar = () => {
       </div>
 
       {menuOpen && (
-        <nav id="mobile-menu" aria-label="Main" className="h-[calc(100dvh-5rem)] overflow-y-auto overscroll-contain bg-paper lg:hidden">
+        <nav id="mobile-menu" aria-label="Main" className="h-[calc(100dvh-5rem)] overflow-y-auto overscroll-contain bg-paper min-[72rem]:hidden">
           <ul className="wrap animate-rise space-y-2 py-2">
             {[...NAV, STUDENT_NAV].map((item) => (
               <li key={item.to}>

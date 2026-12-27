@@ -1,4 +1,5 @@
 import { content } from './content';
+import { LIFECYCLE } from './lifecycle';
 
 /** "#" is used in the data files as "not provided yet". */
 export const hasLink = (url) => Boolean(url) && url !== '#';
@@ -17,6 +18,7 @@ export const NAV = [
   { to: '/programmes', label: 'Programmes' },
   { to: '/leaderboard', label: 'Leaderboard' },
   { to: '/resources', label: 'Resources' },
+  { to: LIFECYCLE.to, label: LIFECYCLE.label },
   { to: '/calendar', label: 'Calendar' },
   { to: '/team', label: 'Team' },
 ];
