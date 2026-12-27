@@ -2,11 +2,12 @@ import { sessions, formatDate } from './schedule';
 import { NAV, STUDENT_NAV, hasLink } from './links';
 import { programmes, linkOf } from './programmes';
 import { content } from './content';
+import { LIFECYCLE, STAGES } from './lifecycle';
 
 const { team, events, leaderboard, resources, skills, projects, papers } = content;
 
 const entries = [
-  ...NAV.map((p) => ({ kind: 'Page', title: p.label, detail: '', to: p.to })),
+  ...NAV.map((p) => ({ kind: 'Page', title: p.label, detail: p.to === LIFECYCLE.to ? LIFECYCLE.title : '', to: p.to })),
   { kind: 'Page', title: STUDENT_NAV.label, detail: 'Profiles, levels and milestones', to: STUDENT_NAV.to },
   { kind: 'Page', title: 'My profile', detail: 'Projects, skill tests and strength', to: '/profile' },
   { kind: 'Page', title: 'Neural lab', detail: 'Train a network in your browser', to: '/#lab' },
@@ -33,6 +34,10 @@ const entries = [
   ...resources.learning
     .filter((r) => hasLink(r.link))
     .map((r) => ({ kind: 'Resource', title: r.title, detail: r.type, to: r.link })),
+  ...STAGES.flatMap((s, i) => [
+    { kind: 'Notes', title: s.name, detail: `ML life cycle, stage ${i + 1}`, to: s.to, extra: s.blurb },
+    ...s.steps.map((step) => ({ kind: 'Notes', title: step.name, detail: `ML life cycle, ${s.name}`, to: step.to, extra: step.blurb })),
+  ]),
   ...skills.skills.map((s) => ({ kind: 'Skill', title: s.name, detail: `In ${s.share}% of tech job ads`, to: '/resources#skills' })),
   ...projects.projects.map((p) => ({ kind: 'Project', title: p.title, detail: p.level, to: '/resources#projects', extra: p.skills.join(' ') })),
   ...papers.map((p) => ({ kind: 'Paper', title: p.title, detail: `${p.authors}, ${p.year}`, to: p.link, extra: `${p.topic} ${p.why}` })),

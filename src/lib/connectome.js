@@ -28,6 +28,7 @@ const groups = {
     { title: 'Project ideas', detail: 'Work that proves skill', to: '/resources#projects', weight: 1 },
     { title: 'Paper shelf', detail: 'Research worth reading', to: '/resources#papers', weight: 1 },
     { title: 'Free courses', detail: 'Courses and books', to: '/resources#courses', weight: 0.8 },
+    { title: 'ML life cycle', detail: '12 stages with full notes', to: '/mldlc', weight: 1 },
     { title: 'All session notes', detail: 'GitHub repository', to: NOTES_URL, weight: 0.8 },
     { title: 'Neural lab', detail: 'Train a network', to: '/#lab', weight: 0.8 },
   ],

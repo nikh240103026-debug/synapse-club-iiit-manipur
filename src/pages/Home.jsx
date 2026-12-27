@@ -154,6 +154,7 @@ const Library = () => (
     </div>
     <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
       <Link to="/resources" className="btn btn-dark">Browse resources</Link>
+      <Link to="/mldlc" className="link">ML life cycle <ArrowRight size={18} /></Link>
       <SmartLink to={NOTES_URL} className="link">Session notes <ArrowUpRight size={18} /></SmartLink>
     </div>
   </section>
