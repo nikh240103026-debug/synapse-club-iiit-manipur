@@ -1,0 +1,89 @@
+/* Life cycle pages. Loaded with those pages only. */
+
+/* Flow map */
+.lc-axon { fill: none; stroke: var(--color-ink); stroke-width: 12; stroke-linecap: round; stroke-linejoin: round; }
+.lc-return { fill: none; stroke: var(--color-ink); stroke-width: 3; stroke-dasharray: 3 10; stroke-linecap: round; }
+.lc-spark { fill: none; stroke: #fff; stroke-width: 5; stroke-linecap: round; stroke-dasharray: 0.012 0.0713; animation: lc-run 16s linear infinite; }
+@keyframes lc-run { to { stroke-dashoffset: -1; } }
+.lc-branch { fill: none; stroke: var(--color-ink); stroke-width: 2.5; transition: stroke-width 0.2s; }
+.lc-branch[data-on="true"] { stroke-width: 6; }
+.lc-soma { transition: transform 0.25s cubic-bezier(0.2, 0.7, 0.2, 1), background-color 0.2s; }
+.lc-node:is(:hover, :focus-visible, [data-on="true"]) .lc-soma { transform: scale(1.14); background: var(--color-cobalt); }
+.lc-node:focus-visible { outline: none; }
+.lc-node:focus-visible .lc-name { outline: 3px solid var(--color-ink); outline-offset: 4px; border-radius: 0.4rem; }
+.lc-box { animation: lc-pop 0.22s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+@keyframes lc-pop { from { opacity: 0; transform: scale(0.94); } }
+
+/* Stage pictures: calm loops of 6 seconds */
+.lc-art * { transform-box: fill-box; }
+.a-spin { transform-origin: center; animation: a-spin 14s linear infinite; }
+@keyframes a-spin { to { transform: rotate(360deg); } }
+.a-pulse { transform-origin: center; animation: a-pulse 3s ease-in-out infinite; }
+@keyframes a-pulse { 50% { transform: scale(1.18); } }
+.a-drop { animation: a-drop 3s ease-in infinite both; }
+@keyframes a-drop { 0% { transform: translateY(-90px); opacity: 0; } 25% { opacity: 1; } 60%, 100% { transform: none; opacity: 1; } }
+.a-fix { animation: a-fix 6s ease-in-out infinite; }
+@keyframes a-fix { 0%, 35% { fill: var(--color-ink); rx: 20px; transform: translate(5px, -7px) rotate(14deg); } 55%, 100% { fill: #fff; rx: 8px; transform: none; } }
+.a-look { animation: a-look 7s ease-in-out infinite; }
+@keyframes a-look { 0%, 100% { transform: translate(0, 0); } 50% { transform: translate(120px, -58px); } }
+.a-grow { transform-origin: bottom; animation: a-grow 4s ease-in-out infinite alternate; }
+@keyframes a-grow { from { transform: scaleY(0.45); } }
+.a-part { animation: a-part 5s ease-in-out infinite alternate; }
+@keyframes a-part { from { transform: translateX(var(--d)); } }
+.a-roll { offset-path: path("M46 66 C96 250 118 262 158 236 S226 196 274 212"); animation: a-roll 5s cubic-bezier(0.4, 0, 0.3, 1) infinite; }
+@keyframes a-roll { 0% { offset-distance: 0%; } 70%, 100% { offset-distance: 52%; } }
+.a-slide { animation: a-slide 5s ease-in-out infinite alternate; }
+@keyframes a-slide { to { transform: translateX(var(--d)); } }
+.a-send { animation: a-send 3.6s ease-in-out infinite; }
+@keyframes a-send { 0% { transform: translateX(0); opacity: 0; } 15%, 80% { opacity: 1; } 100% { transform: translateX(118px); opacity: 0; } }
+.a-beat { stroke-dasharray: 1; stroke-dashoffset: 1; animation: a-beat 4s linear infinite; }
+@keyframes a-beat { 70%, 100% { stroke-dashoffset: 0; } }
+
+/* Reading thread beside the notes */
+.lc-thread { transform-origin: top; transform: scaleY(var(--read, 0)); }
+.lc-stop { transition: background-color 0.3s, box-shadow 0.3s; }
+.lc-stop[data-lit="true"] { background: var(--color-cobalt); color: #fff; box-shadow: 0 0 0 6px color-mix(in srgb, var(--color-cobalt) 18%, transparent); }
+
+/* Flow diagrams inside the notes */
+.lc-wire { position: relative; background: var(--color-ink); }
+.lc-wire::after {
+  content: ""; position: absolute; width: 10px; height: 10px; border-radius: 50%; background: var(--color-cobalt);
+  left: -4px; top: 0; animation: lc-down 2.4s ease-in-out infinite; animation-delay: var(--wait, 0s);
+}
+@keyframes lc-down { from { top: 0; opacity: 0; } 20%, 80% { opacity: 1; } to { top: calc(100% - 10px); opacity: 0; } }
+@media (min-width: 64rem) {
+  .lc-wire::after { top: -4px; left: 0; animation-name: lc-right; }
+  @keyframes lc-right { from { left: 0; opacity: 0; } 20%, 80% { opacity: 1; } to { left: calc(100% - 10px); opacity: 0; } }
+}
+
+/* Tables become cards on phones, so nothing scrolls sideways */
+.lc-table { width: 100%; border-collapse: collapse; text-align: left; }
+.lc-table th { padding: 0.6rem 1.25rem 0.6rem 0; font-weight: 650; vertical-align: bottom; border-bottom: 2px solid var(--color-ink); }
+.lc-table td { padding: 0.8rem 1.25rem 0.8rem 0; vertical-align: top; border-bottom: 1px solid var(--color-line); overflow-wrap: anywhere; }
+.lc-table td:first-child { font-weight: 650; min-width: 8rem; overflow-wrap: break-word; }
+@media (max-width: 47.99rem) {
+  .lc-table, .lc-table tbody, .lc-table tr, .lc-table td { display: block; }
+  .lc-table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .lc-table tr { padding: 0.9rem 0; border-bottom: 1px solid var(--color-line); }
+  .lc-table td { display: grid; grid-template-columns: 7.5rem 1fr; gap: 0.75rem; padding: 0.2rem 0; border: 0; }
+  .lc-table td::before { content: attr(data-label); color: var(--color-muted); font-weight: 400; }
+  .lc-table td:first-child { font-size: 1.1rem; }
+  .lc-table td:empty { display: none; }
+}
+
+.lc-code { tab-size: 4; font: 0.9rem / 1.65 ui-monospace, "Cascadia Code", Consolas, Menlo, monospace; }
+.lc-inline { padding: 0.1em 0.35em; border-radius: 0.4rem; background: var(--color-surface); font: 0.9em ui-monospace, "Cascadia Code", Consolas, Menlo, monospace; overflow-wrap: anywhere; }
+.lc-note .lc-inline { background: rgb(255 255 255 / 0.55); }
+
+.lc-range { width: 100%; height: 2.75rem; appearance: none; background: transparent; cursor: pointer; }
+.lc-range::-webkit-slider-runnable-track { height: 8px; border-radius: 4px; background: rgb(255 255 255 / 0.25); }
+.lc-range::-moz-range-track { height: 8px; border-radius: 4px; background: rgb(255 255 255 / 0.25); }
+.lc-range::-webkit-slider-thumb { appearance: none; width: 28px; height: 28px; margin-top: -10px; border-radius: 10px; background: var(--color-sun); }
+.lc-range::-moz-range-thumb { width: 28px; height: 28px; border: 0; border-radius: 10px; background: var(--color-sun); }
+.lc-range:focus-visible { outline-color: #fff; }
+
+@media (prefers-reduced-motion: reduce) {
+  .lc-art *, .lc-box, .lc-wire::after { animation: none !important; }
+  .lc-art .a-beat { stroke-dashoffset: 0; }
+  .lc-spark, .lc-wire::after { display: none; }
+}
