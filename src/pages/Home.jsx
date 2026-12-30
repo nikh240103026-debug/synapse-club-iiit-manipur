@@ -9,6 +9,7 @@ import ProgrammeList from '../components/ProgrammeList';
 import SmartLink from '../components/SmartLink';
 import SpikeTrain from '../components/SpikeTrain';
 import { nextSession, formatDate, todayISO, sessions, planningNote } from '../lib/schedule';
+import { isClosed, isOver, statusOf, useEvents, whenOf } from '../lib/events';
 import { sized } from '../lib/images';
 import { hasLink, NOTES_URL, participantsOf } from '../lib/links';
 import { content } from '../lib/content';
@@ -42,6 +43,31 @@ const Hero = () => (
     <Connectome className="mx-auto w-full max-w-[min(48rem,calc(100dvh-6rem))] max-lg:max-w-[40rem]" />
   </section>
 );
+
+/** Shown only while an event is open for registration. */
+const OpenEvents = () => {
+  const { events } = useEvents();
+  const open = events?.filter((e) => e.state === 'open' && !isOver(e) && !isClosed(e)).slice(0, 3) ?? [];
+  if (!open.length) return null;
+  return (
+    <section className="tile bg-mint lg:col-span-12">
+      <div className="flex flex-wrap items-end justify-between gap-6">
+        <h2 className="h2">Register for an event</h2>
+        <Link to="/events" className="btn btn-dark">See all events</Link>
+      </div>
+      <ul className="mt-8">
+        {open.map((e) => (
+          <li key={e.id} className="border-t-2 border-ink">
+            <Link to={`/events/${e.id}`} className="flex flex-wrap items-baseline justify-between gap-x-8 gap-y-1 py-4 hover:underline">
+              <span className="min-w-0 [overflow-wrap:anywhere]"><span className="h3 block">{e.title}</span><span className="block">{whenOf(e)}</span></span>
+              <span className="font-semibold">{e.mine ? 'You are registered' : statusOf(e)}</span>
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+};
 
 const Programmes = () => (
   <section className="tile bg-pink pb-2 lg:col-span-12">
@@ -187,6 +213,7 @@ const Home = () => (
     <Hero />
     <div className="px-2 sm:px-3">
       <div className="mx-auto grid max-w-[86rem] gap-3 lg:grid-cols-12 [&>*]:min-w-0">
+        <OpenEvents />
         <Programmes />
         <Broadcasts />
         <Season />

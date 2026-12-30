@@ -14,6 +14,7 @@ const Resources = lazy(() => import('./pages/Resources'));
 const Lifecycle = lazy(() => import('./pages/Lifecycle'));
 const LifecycleStage = lazy(() => import('./pages/LifecycleStage'));
 const CalendarPage = lazy(() => import('./pages/CalendarPage'));
+const Events = lazy(() => import('./pages/Events'));
 const Students = lazy(() => import('./pages/Students'));
 const StudentPage = lazy(() => import('./pages/StudentPage'));
 const Profile = lazy(() => import('./pages/Profile'));
@@ -42,6 +43,7 @@ const App = () => (
               <Route path="/mldlc" element={<Lifecycle />} />
               <Route path="/mldlc/:stage" element={<LifecycleStage />} />
               <Route path="/calendar" element={<CalendarPage />} />
+              <Route path="/events/:id?" element={<Events />} />
               <Route path="/students" element={<Students />} />
               <Route path="/students/:handle" element={<StudentPage />} />
               <Route path="/profile" element={<Profile />} />

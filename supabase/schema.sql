@@ -439,6 +439,32 @@ create table if not exists private.attendance (
 );
 create index if not exists attendance_user on private.attendance (user_id);
 
+-- Events students can register for, such as workshops and hackathons. Separate from the class calendar.
+create table if not exists private.signup_events (
+  id uuid primary key default gen_random_uuid(),
+  title text not null check (char_length(title) between 1 and 120),
+  about text not null default '' check (char_length(about) <= 2000),
+  place text not null check (char_length(place) between 1 and 120),
+  starts_at timestamptz not null,
+  ends_at timestamptz not null check (ends_at > starts_at),
+  closes_at timestamptz not null check (closes_at <= starts_at),
+  seats int check (seats between 1 and 5000), -- null means no limit
+  asks_team boolean not null default false,
+  state text not null default 'draft' check (state in ('draft', 'open', 'cancelled')),
+  updated_at timestamptz not null default clock_timestamp()
+);
+
+create table if not exists private.registrations (
+  event_id uuid not null references private.signup_events (id) on delete cascade,
+  user_id uuid not null references private.profiles (id) on delete cascade,
+  team text check (char_length(team) between 1 and 60),
+  registered_at timestamptz not null default clock_timestamp(),
+  primary key (event_id, user_id)
+);
+create index if not exists registrations_user on private.registrations (user_id);
+
+alter table private.signup_events enable row level security;
+alter table private.registrations enable row level security;
 alter table private.visits enable row level security;
 alter table private.messages enable row level security;
 alter table private.notes enable row level security;
@@ -452,7 +478,7 @@ language sql stable set search_path = '' as $$ select (now() at time zone 'Asia/
 
 create or replace function private.all_access() returns text[]
 language sql immutable set search_path = '' as $$
-  select array['students.view', 'students.edit', 'students.delete', 'messages', 'calendar', 'attendance', 'content', 'team', 'log'];
+  select array['students.view', 'students.edit', 'students.delete', 'messages', 'calendar', 'attendance', 'events', 'content', 'team', 'log'];
 $$;
 
 -- The caller's team record. Stops anyone without the given access.
@@ -551,6 +577,54 @@ language plpgsql security definer set search_path = '' as $$
 declare v_me uuid := private.me();
 begin
   return private.attendance_of(v_me);
+end $$;
+
+-- Events and registration -------------------------------------------------------------------------
+
+create or replace function private.event_json(e private.signup_events) returns jsonb
+language sql stable security definer set search_path = '' as $$
+  select jsonb_build_object('id', e.id, 'title', e.title, 'about', e.about, 'place', e.place, 'startsAt', e.starts_at,
+    'endsAt', e.ends_at, 'closesAt', e.closes_at, 'seats', e.seats, 'asksTeam', e.asks_team, 'state', e.state,
+    'taken', (select count(*) from private.registrations where event_id = e.id));
+$$;
+
+-- For every visitor: events that are not over. Signed-in students also get everything they registered for, in "mine".
+-- Nobody else's registration is ever included.
+create or replace function public.event_list() returns jsonb
+language sql stable security definer set search_path = '' as $$
+  select coalesce(jsonb_agg(private.event_json(e) || jsonb_build_object('mine',
+      case when r.user_id is not null then jsonb_build_object('team', r.team, 'at', r.registered_at) end) order by e.starts_at, e.id), '[]')
+  from private.signup_events e left join private.registrations r on r.event_id = e.id and r.user_id = auth.uid()
+  where e.state <> 'draft' and (e.ends_at > now() or r.user_id is not null);
+$$;
+
+-- Registers the student. Calling it again changes the team name. The row lock keeps the last seat from being given twice.
+create or replace function public.event_register(p_event uuid, p_team text default null) returns void
+language plpgsql security definer set search_path = '' as $$
+declare v_me uuid := private.me(); e private.signup_events; v_team text := nullif(regexp_replace(trim(coalesce(p_team, '')), '\s+', ' ', 'g'), '');
+begin
+  select * into e from private.signup_events where id = p_event for update;
+  if e.id is null or e.state = 'draft' then raise exception 'Event not found.'; end if;
+  if e.state = 'cancelled' then raise exception 'This event was cancelled.'; end if;
+  if now() >= e.closes_at then raise exception 'Registration for this event has closed.'; end if;
+  if not e.asks_team then v_team := null;
+  elsif v_team is null or char_length(v_team) > 60 then raise exception 'Enter a team name of up to 60 characters.'; end if;
+  if e.seats <= (select count(*) from private.registrations where event_id = e.id)
+    and not exists (select 1 from private.registrations where event_id = e.id and user_id = v_me) then
+    raise exception 'All seats are taken.';
+  end if;
+  insert into private.registrations (event_id, user_id, team) values (e.id, v_me, v_team)
+    on conflict (event_id, user_id) do update set team = excluded.team;
+end $$;
+
+create or replace function public.event_leave(p_event uuid) returns void
+language plpgsql security definer set search_path = '' as $$
+declare v_me uuid := private.me();
+begin
+  if exists (select 1 from private.signup_events where id = p_event and starts_at <= now()) then
+    raise exception 'This event has already started.';
+  end if;
+  delete from private.registrations where event_id = p_event and user_id = v_me;
 end $$;
 
 -- Overview ----------------------------------------------------------------------------------------
@@ -789,6 +863,94 @@ begin
   perform private.log(s, 'Cleared attendance', v_title, null, p_day::text);
 end $$;
 
+-- Events ------------------------------------------------------------------------------------------
+
+create or replace function public.admin_events() returns jsonb
+language plpgsql security definer set search_path = '' as $$
+declare s private.staff := private.need('events');
+begin
+  return (select coalesce(jsonb_agg(private.event_json(e) order by e.starts_at desc, e.id), '[]') from private.signup_events e);
+end $$;
+
+create or replace function public.admin_event(p_id uuid) returns jsonb
+language plpgsql security definer set search_path = '' as $$
+declare s private.staff := private.need('events'); e private.signup_events;
+begin
+  select * into e from private.signup_events where id = p_id;
+  if e.id is null then raise exception 'Event not found.'; end if;
+  return private.event_json(e) || jsonb_build_object('updatedAt', e.updated_at, 'people', (
+    select coalesce(jsonb_agg(jsonb_build_object('id', p.id, 'name', p.name, 'email', u.email, 'branch', p.branch, 'batch', p.batch,
+      'team', r.team, 'at', r.registered_at) order by r.registered_at, p.id), '[]')
+    from private.registrations r join private.profiles p on p.id = r.user_id join auth.users u on u.id = p.id where r.event_id = e.id));
+end $$;
+
+-- Adds an event when p_id is null. p_base is the updatedAt the editor started from, so two people cannot overwrite each other unseen.
+create or replace function public.admin_save_event(p_id uuid, p_event jsonb, p_base timestamptz default null) returns uuid
+language plpgsql security definer set search_path = '' as $$
+declare
+  s private.staff := private.need('events'); e private.signup_events; v_old private.signup_events;
+begin
+  if p_id is not null then
+    select * into v_old from private.signup_events where id = p_id for update;
+    if v_old.id is null then raise exception 'Event not found.'; end if;
+    if v_old.updated_at is distinct from p_base then
+      raise exception 'Someone else changed this event while you had it open. Reload the page and make your change again.';
+    end if;
+  end if;
+  e.title := trim(coalesce(p_event ->> 'title', ''));
+  e.about := trim(coalesce(p_event ->> 'about', ''));
+  e.place := trim(coalesce(p_event ->> 'place', ''));
+  e.starts_at := (p_event ->> 'startsAt')::timestamptz;
+  e.ends_at := (p_event ->> 'endsAt')::timestamptz;
+  e.closes_at := (p_event ->> 'closesAt')::timestamptz;
+  e.seats := (p_event ->> 'seats')::int;
+  e.asks_team := coalesce((p_event ->> 'asksTeam')::boolean, false);
+  e.state := p_event ->> 'state';
+  if char_length(e.title) not between 1 and 120 then raise exception 'Enter a title of up to 120 characters.'; end if;
+  if char_length(e.place) not between 1 and 120 then raise exception 'Enter a place of up to 120 characters.'; end if;
+  if char_length(e.about) > 2000 then raise exception 'Keep the details under 2,000 characters.'; end if;
+  if e.starts_at is null or e.ends_at is null or e.closes_at is null then raise exception 'Enter all three dates.'; end if;
+  if e.ends_at <= e.starts_at then raise exception 'The event must end after it starts.'; end if;
+  if e.closes_at > e.starts_at then raise exception 'Registration must close before the event starts.'; end if;
+  if e.seats not between 1 and 5000 then raise exception 'Enter between 1 and 5,000 seats, or leave it empty for no limit.'; end if;
+  if e.state is null or e.state not in ('draft', 'open', 'cancelled') then raise exception 'Choose who can see this event.'; end if;
+  if e.state = 'draft' and exists (select 1 from private.registrations where event_id = p_id) then
+    raise exception 'Students have registered, so this cannot go back to a draft. Cancel the event instead.';
+  end if;
+  if p_id is null then
+    insert into private.signup_events (title, about, place, starts_at, ends_at, closes_at, seats, asks_team, state)
+      values (e.title, e.about, e.place, e.starts_at, e.ends_at, e.closes_at, e.seats, e.asks_team, e.state) returning id into e.id;
+  else
+    e.id := p_id;
+    update private.signup_events set title = e.title, about = e.about, place = e.place, starts_at = e.starts_at, ends_at = e.ends_at,
+      closes_at = e.closes_at, seats = e.seats, asks_team = e.asks_team, state = e.state, updated_at = clock_timestamp() where id = p_id;
+  end if;
+  perform private.log(s, case when p_id is null then 'Added event' when e.state = 'cancelled' and v_old.state <> 'cancelled' then 'Cancelled event'
+    else 'Changed event' end, e.title, null, e.state);
+  return e.id;
+end $$;
+
+create or replace function public.admin_delete_event(p_id uuid) returns void
+language plpgsql security definer set search_path = '' as $$
+declare s private.staff := private.need('events'); v_title text; v_count int;
+begin
+  perform 1 from private.signup_events where id = p_id for update;
+  select count(*) into v_count from private.registrations where event_id = p_id;
+  delete from private.signup_events where id = p_id returning title into v_title; -- the registrations go with it
+  if v_title is null then raise exception 'Event not found.'; end if;
+  perform private.log(s, 'Deleted event', v_title, null, v_count || ' registered');
+end $$;
+
+create or replace function public.admin_remove_registration(p_event uuid, p_user uuid) returns void
+language plpgsql security definer set search_path = '' as $$
+declare s private.staff := private.need('events');
+begin
+  delete from private.registrations where event_id = p_event and user_id = p_user;
+  if not found then raise exception 'This student is no longer registered.'; end if;
+  perform private.log(s, 'Removed from event', (select lower(email) from auth.users where id = p_user), p_user,
+    (select title from private.signup_events where id = p_event));
+end $$;
+
 -- Messages ----------------------------------------------------------------------------------------
 
 -- Students who only ever received group messages are left out, so the inbox stays readable.
@@ -971,10 +1133,11 @@ begin
     'admin_content(text)', 'admin_save_content(text, jsonb, int)', 'admin_team()', 'admin_save_member(text, text, int, text[])',
     'admin_remove_member(text)', 'admin_log(bigint, text)', 'can_upload()', 'site_content()',
     'my_attendance()', 'admin_attendance()', 'admin_register(date)', 'admin_save_register(date, text, uuid[], uuid[], timestamptz)',
-    'admin_clear_register(date, timestamptz)'] loop
+    'admin_clear_register(date, timestamptz)', 'event_list()', 'event_register(uuid, text)', 'event_leave(uuid)', 'admin_events()',
+    'admin_event(uuid)', 'admin_save_event(uuid, jsonb, timestamptz)', 'admin_delete_event(uuid)', 'admin_remove_registration(uuid, uuid)'] loop
     execute format('revoke execute on function public.%s from public, anon, authenticated, service_role', f);
     execute format('grant execute on function public.%s to authenticated', f);
   end loop;
 end $$;
-grant execute on function public.site_content() to anon;
+grant execute on function public.site_content(), public.event_list() to anon;
 notify pgrst, 'reload schema';

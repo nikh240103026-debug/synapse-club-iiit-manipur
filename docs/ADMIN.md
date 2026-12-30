@@ -16,7 +16,7 @@ The first owner is set near the start of the admin section in `schema.sql`. That
 | --- | --- |
 | Designation only | A title on the person's profile. They cannot open the panel. |
 | Viewer | Sees students and their activity. |
-| Editor | Also messages, the calendar, attendance and website content. |
+| Editor | Also messages, the calendar, attendance, events and website content. |
 | Admin | Also edits, suspends and deletes students, gives access, and reads the log. |
 | Owner | Everything, always. |
 
@@ -33,6 +33,21 @@ The boxes under a level can be changed for each person. Nobody below owner can a
 - Students see their own record on their profile and on the calendar. It is never public and does not change their profile strength.
 - A register belongs to the class's date. If you change the date of a class that is already marked, its register stays on the old date: clear it there and mark the class again.
 - Existing editors and admins do not get this by themselves. An owner ticks **Mark attendance** for them under **Team and access**.
+
+## Events
+
+Events are workshops, hackathons and talks that students register for. Regular classes stay in the calendar.
+
+1. Open **Events**, press **Add event** and fill it in. It starts as a draft that only the team can see.
+2. Set the status to **Published** when it is ready. It appears on `/events`, and on the home page while registration is open. **Copy link** gives an address to share.
+3. The event's page lists everyone registered. **Export** saves the list as a spreadsheet file, and **Message everyone** writes to them on the site.
+
+- Students need a college account to register. They can cancel until the event starts, which frees the seat.
+- For a team event, tick **Ask for a team name**. Each member registers separately with the same name.
+- An event students have registered for cannot go back to a draft. Set it to **Cancelled** instead, and message them: a cancellation is shown on the site but not sent.
+- Deleting an event also deletes its list. Export it first if you need it.
+- Visitors see how many seats are left, never who registered.
+- Existing editors and admins do not get this by themselves. An owner ticks **Run events** for them under **Team and access**.
 
 ## Good to know
 

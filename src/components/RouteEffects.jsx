@@ -17,6 +17,7 @@ const titleFor = (pathname) => {
   if (pathname === '/') return SITE;
   if (pathname === LIFECYCLE.to) return `${LIFECYCLE.title} | SYNAPSE`;
   if (pathname.startsWith('/mldlc/')) return `${stageOf(pathname.split('/')[2])?.name ?? 'Page not found'}, ML life cycle | SYNAPSE`;
+  if (pathname.startsWith('/events/')) return 'Event | SYNAPSE';
   if (pathname.startsWith('/admin')) return 'Admin | SYNAPSE';
   if (pathname.startsWith('/students/')) return 'Student profile | SYNAPSE';
   return `${name ?? 'Page not found'} | SYNAPSE`;

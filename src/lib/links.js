@@ -20,6 +20,7 @@ export const NAV = [
   { to: '/resources', label: 'Resources' },
   { to: LIFECYCLE.to, label: LIFECYCLE.label },
   { to: '/calendar', label: 'Calendar' },
+  { to: '/events', label: 'Events' },
   { to: '/team', label: 'Team' },
 ];
 

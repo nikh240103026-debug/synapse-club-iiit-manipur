@@ -15,7 +15,7 @@ const subscribe = (l) => {
 export const useAccess = () => useSyncExternalStore(subscribe, () => state);
 
 /** True when this browser holds a sign-in. Lets other visitors skip loading the sign-in code. */
-const hasSession = () => {
+export const hasSession = () => {
   try {
     return Object.keys(localStorage).some((k) => /^sb-.+-auth-token$/.test(k));
   } catch {

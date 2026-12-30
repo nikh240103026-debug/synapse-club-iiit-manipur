@@ -7,7 +7,7 @@ import { LIFECYCLE, STAGES } from './lifecycle';
 const { team, events, leaderboard, resources, skills, projects, papers } = content;
 
 const entries = [
-  ...NAV.map((p) => ({ kind: 'Page', title: p.label, detail: p.to === LIFECYCLE.to ? LIFECYCLE.title : '', to: p.to })),
+  ...NAV.map((p) => ({ kind: 'Page', title: p.label, detail: { [LIFECYCLE.to]: LIFECYCLE.title, '/events': 'Register for workshops and hackathons' }[p.to] ?? '', to: p.to })),
   { kind: 'Page', title: STUDENT_NAV.label, detail: 'Profiles, levels and milestones', to: STUDENT_NAV.to },
   { kind: 'Page', title: 'My profile', detail: 'Projects, skill tests and strength', to: '/profile' },
   { kind: 'Page', title: 'Neural lab', detail: 'Train a network in your browser', to: '/#lab' },
