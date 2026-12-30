@@ -77,6 +77,7 @@ const Overview = ({ team }) => {
         <Stat label="Public profiles" value={data.public} note={share(data.public)} to={list && `${list}?status=public`} />
         <Stat label="Projects" value={data.projects} note="Being tracked" />
         <Stat label="Suspended" value={data.suspended} note="Cannot use their account" to={list && `${list}?status=suspended`} />
+        {data.showcase != null && <Stat label="Showcase to check" value={data.showcase} note="Waiting for a decision" to="/admin/showcase" />}
         {data.unread !== null && <Stat label="Waiting for a reply" value={data.unread} note="Unread conversations" to="/admin/messages" />}
       </ul>
 

@@ -42,7 +42,7 @@ const Students = () => (
   <>
     <PageHeader title="Student profiles" region="leaderboard">
       Build on GitHub, prove your skills, and watch your profile get stronger.
-      <span className="mt-6 block"><Link to="/profile" className="btn btn-dark">Open my profile</Link></span>
+      <span className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-2"><Link to="/profile" className="btn btn-dark">Open my profile</Link><Link to="/showcase" className="link">See finished projects</Link></span>
     </PageHeader>
 
     <section className="wrap py-16 md:py-24">

@@ -10,6 +10,7 @@ import SmartLink from '../components/SmartLink';
 import SpikeTrain from '../components/SpikeTrain';
 import { nextSession, formatDate, todayISO, sessions, planningNote } from '../lib/schedule';
 import { isClosed, isOver, statusOf, useEvents, whenOf } from '../lib/events';
+import { usePublicList } from '../lib/publicData';
 import { sized } from '../lib/images';
 import { hasLink, NOTES_URL, participantsOf } from '../lib/links';
 import { content } from '../lib/content';
@@ -172,6 +173,30 @@ const OtherEvents = () => (
   </section>
 );
 
+/** Shown once the showcase has a project. */
+const Showcase = () => {
+  const { list } = usePublicList('showcase_list');
+  if (!list?.length) return null;
+  return (
+    <section className="tile bg-surface lg:col-span-12">
+      <div className="flex flex-wrap items-end justify-between gap-6">
+        <h2 className="h2">Built by our students</h2>
+        <Link to="/showcase" className="btn btn-main">Open the showcase</Link>
+      </div>
+      <ul className="mt-8 grid gap-x-8 md:grid-cols-3">
+        {list.slice(0, 3).map((p) => (
+          <li key={p.id} className="min-w-0 border-t-2 border-ink">
+            <Link to="/showcase" className="block py-5 [overflow-wrap:anywhere] hover:underline">
+              <span className="h3 block">{p.title}</span>
+              <span className="mt-1 block">By {p.makers}</span>
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+};
+
 const Library = () => (
   <section className="tile flex min-h-64 flex-col justify-between gap-8 bg-sky lg:col-span-5">
     <div>
@@ -221,6 +246,7 @@ const Home = () => (
         {featured && <FeaturedEvent />}
         <OtherEvents />
         <Library />
+        <Showcase />
       </div>
     </div>
     <NetworkLab />

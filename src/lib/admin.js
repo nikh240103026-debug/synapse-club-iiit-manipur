@@ -12,7 +12,7 @@ export const ACCESS = {
   calendar: 'Change the calendar',
   attendance: 'Mark attendance and see everyone’s record',
   events: 'Run events and see who registered',
-  content: 'Change website content',
+  content: 'Change website content and approve showcase projects',
   team: 'Give designations and access',
   log: 'See the activity log',
 };

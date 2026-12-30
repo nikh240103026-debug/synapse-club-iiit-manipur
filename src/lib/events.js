@@ -1,35 +1,9 @@
-import { useCallback, useEffect, useState } from 'react';
-import { hasSession } from './access';
+import { usePublicList } from './publicData';
 
-const url = import.meta.env.VITE_SUPABASE_URL;
-const key = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY;
-
-/** Events that are not over, plus every event the signed-in student registered for. */
-const loadEvents = async () => {
-  if (!url || !key) return [];
-  if (hasSession()) return (await import('./supabase')).call('event_list');
-  // Visitors do not need the sign-in code, so ask the database directly.
-  const res = await fetch(`${url}/rest/v1/rpc/event_list`, {
-    method: 'POST',
-    headers: { apikey: key, 'content-type': 'application/json' },
-    body: '{}',
-  });
-  if (!res.ok) throw new Error('Events could not be loaded.');
-  return res.json();
-};
-
-/** `events` is null until they load. */
+/** Events that are not over, plus every event the signed-in student registered for. Null until they load. */
 export const useEvents = () => {
-  const [state, setState] = useState({ events: null, failed: false });
-  const reload = useCallback(
-    () => loadEvents().then(
-      (events) => setState({ events, failed: false }),
-      () => setState((s) => ({ ...s, failed: true })),
-    ),
-    [],
-  );
-  useEffect(() => { reload(); }, [reload]);
-  return { ...state, reload };
+  const { list, ...rest } = usePublicList('event_list');
+  return { events: list, ...rest };
 };
 
 export const isOver = (e) => new Date(e.endsAt) <= new Date();

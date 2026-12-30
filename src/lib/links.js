@@ -10,8 +10,10 @@ export const CONTACTS = content.site.contacts;
 export const LINKEDIN_URL = content.site.linkedin;
 export const NOTES_URL = content.site.notes;
 
-/** Pages reached from the profile button, the mobile menu, the footer and search. */
+/** Pages reached from other pages, the mobile menu, the footer and search, because the top bar is full. */
 export const STUDENT_NAV = { to: '/students', label: 'Students' };
+export const SHOWCASE_NAV = { to: '/showcase', label: 'Showcase' };
+export const MORE_NAV = [SHOWCASE_NAV, STUDENT_NAV];
 
 export const NAV = [
   { to: '/', label: 'Home' },

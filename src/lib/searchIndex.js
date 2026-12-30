@@ -1,5 +1,5 @@
 import { sessions, formatDate } from './schedule';
-import { NAV, STUDENT_NAV, hasLink } from './links';
+import { NAV, SHOWCASE_NAV, STUDENT_NAV, hasLink } from './links';
 import { programmes, linkOf } from './programmes';
 import { content } from './content';
 import { LIFECYCLE, STAGES } from './lifecycle';
@@ -8,6 +8,7 @@ const { team, events, leaderboard, resources, skills, projects, papers } = conte
 
 const entries = [
   ...NAV.map((p) => ({ kind: 'Page', title: p.label, detail: { [LIFECYCLE.to]: LIFECYCLE.title, '/events': 'Register for workshops and hackathons' }[p.to] ?? '', to: p.to })),
+  { kind: 'Page', title: 'Project showcase', detail: 'Finished work by students', to: SHOWCASE_NAV.to },
   { kind: 'Page', title: STUDENT_NAV.label, detail: 'Profiles, levels and milestones', to: STUDENT_NAV.to },
   { kind: 'Page', title: 'My profile', detail: 'Projects, skill tests and strength', to: '/profile' },
   { kind: 'Page', title: 'Neural lab', detail: 'Train a network in your browser', to: '/#lab' },

@@ -463,6 +463,27 @@ create table if not exists private.registrations (
 );
 create index if not exists registrations_user on private.registrations (user_id);
 
+-- Finished projects on the public showcase. Nothing is public until the team approves it.
+create table if not exists private.showcase (
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid references private.profiles (id) on delete cascade, -- null when the team added it
+  title text not null check (char_length(title) between 1 and 80),
+  about text not null check (char_length(about) between 1 and 600),
+  makers text not null check (char_length(makers) between 1 and 200),
+  tools text not null default '' check (char_length(tools) <= 120),
+  repo text not null default '',
+  demo text not null default '',
+  image text not null default '', -- only the team sets this
+  featured boolean not null default false,
+  state text not null default 'pending' check (state in ('pending', 'approved', 'declined')),
+  note text not null default '' check (char_length(note) <= 300), -- the team's reply to the student
+  sent_at timestamptz not null default clock_timestamp(),
+  approved_at timestamptz,
+  updated_at timestamptz not null default clock_timestamp()
+);
+create index if not exists showcase_user on private.showcase (user_id);
+
+alter table private.showcase enable row level security;
 alter table private.signup_events enable row level security;
 alter table private.registrations enable row level security;
 alter table private.visits enable row level security;
@@ -627,6 +648,88 @@ begin
   delete from private.registrations where event_id = p_event and user_id = v_me;
 end $$;
 
+-- Project showcase --------------------------------------------------------------------------------
+
+create or replace function private.showcase_json(p private.showcase) returns jsonb
+language sql stable set search_path = '' as $$
+  select jsonb_build_object('id', p.id, 'title', p.title, 'about', p.about, 'makers', p.makers, 'tools', p.tools,
+    'repo', p.repo, 'demo', p.demo, 'image', p.image, 'featured', p.featured);
+$$;
+
+-- An https address, or an exception. Links typed without https:// get it.
+create or replace function private.web_link(p_url text, p_name text) returns text
+language plpgsql immutable set search_path = '' as $$
+declare v text := trim(coalesce(p_url, ''));
+begin
+  if v = '' then return ''; end if;
+  if v !~* '^[a-z][a-z0-9+.-]*:' then v := 'https://' || v; end if;
+  if v !~ '^https://[A-Za-z0-9-]+(\.[A-Za-z0-9-]+)+([/?#][^\s<>"]*)?$' or char_length(v) > 300 then
+    raise exception 'Enter a full https:// address for the %.', p_name;
+  end if;
+  return v;
+end $$;
+
+-- The parts a student fills in, checked.
+create or replace function private.showcase_from(p_item jsonb) returns private.showcase
+language plpgsql set search_path = '' as $$
+declare p private.showcase;
+begin
+  p.title := trim(coalesce(p_item ->> 'title', ''));
+  p.about := trim(coalesce(p_item ->> 'about', ''));
+  p.makers := trim(coalesce(p_item ->> 'makers', ''));
+  p.tools := trim(coalesce(p_item ->> 'tools', ''));
+  p.repo := private.web_link(p_item ->> 'repo', 'GitHub link');
+  p.demo := private.web_link(p_item ->> 'demo', 'demo link');
+  if char_length(p.title) not between 1 and 80 then raise exception 'Enter a title of up to 80 characters.'; end if;
+  if char_length(p.about) not between 1 and 600 then raise exception 'Describe the project in up to 600 characters.'; end if;
+  if char_length(p.makers) not between 1 and 200 then raise exception 'Enter who made it, in up to 200 characters.'; end if;
+  if char_length(p.tools) > 120 then raise exception 'Keep the tools under 120 characters.'; end if;
+  if p.repo <> '' and p.repo !~* '^https://(www\.)?github\.com/[a-z0-9-]+/[a-z0-9_.-]+/?$' then
+    raise exception 'Enter a GitHub repository such as github.com/you/project.';
+  end if;
+  if p.repo = '' and p.demo = '' then raise exception 'Add a GitHub link or a demo link.'; end if;
+  return p;
+end $$;
+
+-- For every visitor: approved projects only.
+create or replace function public.showcase_list() returns jsonb
+language sql stable security definer set search_path = '' as $$
+  select coalesce(jsonb_agg(private.showcase_json(s) order by s.featured desc, s.approved_at desc, s.id), '[]')
+  from private.showcase s left join private.profiles p on p.id = s.user_id
+  where s.state = 'approved' and p.suspended_at is null;
+$$;
+
+create or replace function public.my_showcase() returns jsonb
+language plpgsql security definer set search_path = '' as $$
+declare v_me uuid := private.me();
+begin
+  return (select coalesce(jsonb_agg(private.showcase_json(s) || jsonb_build_object('state', s.state, 'note', s.note) order by s.sent_at desc), '[]')
+    from private.showcase s where s.user_id = v_me);
+end $$;
+
+-- Sends a project to the team, or changes one. Any change is checked again before it is public.
+create or replace function public.showcase_send(p_id uuid, p_item jsonb) returns void
+language plpgsql security definer set search_path = '' as $$
+declare v_me uuid := private.me(); p private.showcase := private.showcase_from(p_item);
+begin
+  perform 1 from private.profiles where id = v_me for update; -- one change at a time
+  if p_id is null then
+    if (select count(*) from private.showcase where user_id = v_me) >= 5 then raise exception 'You can have five projects on the showcase.'; end if;
+    insert into private.showcase (user_id, title, about, makers, tools, repo, demo) values (v_me, p.title, p.about, p.makers, p.tools, p.repo, p.demo);
+  else
+    update private.showcase set title = p.title, about = p.about, makers = p.makers, tools = p.tools, repo = p.repo, demo = p.demo,
+      state = 'pending', note = '', sent_at = clock_timestamp(), updated_at = clock_timestamp() where id = p_id and user_id = v_me;
+    if not found then raise exception 'Project not found.'; end if;
+  end if;
+end $$;
+
+create or replace function public.showcase_withdraw(p_id uuid) returns void
+language plpgsql security definer set search_path = '' as $$
+declare v_me uuid := private.me();
+begin
+  delete from private.showcase where id = p_id and user_id = v_me;
+end $$;
+
 -- Overview ----------------------------------------------------------------------------------------
 
 create or replace function public.admin_overview() returns jsonb
@@ -644,6 +747,7 @@ begin
     'projects', (select count(*) from private.projects),
     'unread', case when 'messages' = any (s.access) then
       (select count(distinct user_id) from private.messages where not from_team and read_at is null) end,
+    'showcase', case when 'content' = any (s.access) then (select count(*) from private.showcase where state = 'pending') end,
     'days', (select jsonb_agg(jsonb_build_object('day', d::date,
         'joined', (select count(*) from private.profiles where (created_at at time zone 'Asia/Kolkata')::date = d::date),
         'active', (select count(distinct user_id) from private.visits where day = d::date),
@@ -951,6 +1055,65 @@ begin
     (select title from private.signup_events where id = p_event));
 end $$;
 
+-- Showcase ----------------------------------------------------------------------------------------
+
+create or replace function public.admin_showcase() returns jsonb
+language plpgsql security definer set search_path = '' as $$
+declare s private.staff := private.need('content');
+begin
+  return (select coalesce(jsonb_agg(private.showcase_json(w) || jsonb_build_object('state', w.state, 'note', w.note, 'sentAt', w.sent_at,
+      'updatedAt', w.updated_at, 'userId', w.user_id, 'sender', p.name, 'email', u.email) order by w.sent_at desc), '[]')
+    from private.showcase w left join private.profiles p on p.id = w.user_id left join auth.users u on u.id = p.id);
+end $$;
+
+-- Adds a project when p_id is null, or decides on one. The student gets a message when the decision changes.
+-- p_base is the updatedAt the reviewer saw, so nobody approves text that was changed a moment ago.
+create or replace function public.admin_save_showcase(p_id uuid, p_item jsonb, p_base timestamptz default null) returns void
+language plpgsql security definer set search_path = '' as $$
+declare
+  s private.staff := private.need('content'); p private.showcase := private.showcase_from(p_item); v_old private.showcase; v_sender text;
+begin
+  p.image := private.web_link(p_item ->> 'image', 'picture');
+  p.featured := coalesce((p_item ->> 'featured')::boolean, false);
+  p.state := p_item ->> 'state';
+  p.note := trim(coalesce(p_item ->> 'note', ''));
+  if p.state is null or p.state not in ('pending', 'approved', 'declined') then raise exception 'Choose a decision.'; end if;
+  if char_length(p.note) > 300 then raise exception 'Keep the reply under 300 characters.'; end if;
+  if p_id is null then
+    insert into private.showcase (title, about, makers, tools, repo, demo, image, featured, state, approved_at)
+      values (p.title, p.about, p.makers, p.tools, p.repo, p.demo, p.image, p.featured, p.state, case when p.state = 'approved' then now() end);
+    perform private.log(s, 'Added to the showcase', p.title, null, p.state);
+    return;
+  end if;
+  select * into v_old from private.showcase where id = p_id for update;
+  if v_old.id is null then raise exception 'Project not found. The student may have removed it.'; end if;
+  if v_old.updated_at is distinct from p_base then
+    raise exception 'This project changed while you had it open. Reload the page and check it again.';
+  end if;
+  if p.state = 'declined' and p.note = '' and v_old.user_id is not null then raise exception 'Write a reply, so the student knows what to change.'; end if;
+  update private.showcase set title = p.title, about = p.about, makers = p.makers, tools = p.tools, repo = p.repo, demo = p.demo, image = p.image,
+    featured = p.featured, state = p.state, note = p.note, updated_at = clock_timestamp(),
+    approved_at = case when p.state = 'approved' then coalesce(approved_at, now()) end where id = p_id;
+  if p.state <> v_old.state and p.state <> 'pending' and v_old.user_id is not null then
+    select name || ', ' || s.designation into v_sender from private.profiles where id = auth.uid();
+    insert into private.messages (user_id, from_team, sender, is_group, body) values (v_old.user_id, true, v_sender, true,
+      case when p.state = 'approved' then 'Your project “' || p.title || '” is now on the project showcase.'
+        else 'Your project “' || p.title || '” is not on the showcase yet. You can change it on your profile and send it again.' end
+      || case when p.note = '' then '' else chr(10) || p.note end);
+  end if;
+  perform private.log(s, case when p.state = v_old.state then 'Changed showcase project' when p.state = 'approved' then 'Approved for the showcase'
+    when p.state = 'declined' then 'Declined for the showcase' else 'Took off the showcase' end, p.title, v_old.user_id, nullif(p.note, ''));
+end $$;
+
+create or replace function public.admin_delete_showcase(p_id uuid) returns void
+language plpgsql security definer set search_path = '' as $$
+declare s private.staff := private.need('content'); v private.showcase;
+begin
+  delete from private.showcase where id = p_id returning * into v;
+  if v.id is null then raise exception 'Project not found.'; end if;
+  perform private.log(s, 'Deleted showcase project', v.title, v.user_id);
+end $$;
+
 -- Messages ----------------------------------------------------------------------------------------
 
 -- Students who only ever received group messages are left out, so the inbox stays readable.
@@ -1134,10 +1297,12 @@ begin
     'admin_remove_member(text)', 'admin_log(bigint, text)', 'can_upload()', 'site_content()',
     'my_attendance()', 'admin_attendance()', 'admin_register(date)', 'admin_save_register(date, text, uuid[], uuid[], timestamptz)',
     'admin_clear_register(date, timestamptz)', 'event_list()', 'event_register(uuid, text)', 'event_leave(uuid)', 'admin_events()',
-    'admin_event(uuid)', 'admin_save_event(uuid, jsonb, timestamptz)', 'admin_delete_event(uuid)', 'admin_remove_registration(uuid, uuid)'] loop
+    'admin_event(uuid)', 'admin_save_event(uuid, jsonb, timestamptz)', 'admin_delete_event(uuid)', 'admin_remove_registration(uuid, uuid)',
+    'showcase_list()', 'my_showcase()', 'showcase_send(uuid, jsonb)', 'showcase_withdraw(uuid)', 'admin_showcase()',
+    'admin_save_showcase(uuid, jsonb, timestamptz)', 'admin_delete_showcase(uuid)'] loop
     execute format('revoke execute on function public.%s from public, anon, authenticated, service_role', f);
     execute format('grant execute on function public.%s to authenticated', f);
   end loop;
 end $$;
-grant execute on function public.site_content(), public.event_list() to anon;
+grant execute on function public.site_content(), public.event_list(), public.showcase_list() to anon;
 notify pgrst, 'reload schema';

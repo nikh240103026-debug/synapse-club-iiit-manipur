@@ -1,7 +1,7 @@
 import { useEffect } from 'react';
 import { useLocation } from 'react-router-dom';
 import { refreshAccess, track } from '../lib/access';
-import { NAV, STUDENT_NAV } from '../lib/links';
+import { MORE_NAV, NAV } from '../lib/links';
 import { content } from '../lib/content';
 import { LIFECYCLE, stageOf } from '../lib/lifecycle';
 
@@ -9,7 +9,7 @@ const { events } = content;
 
 const SITE = 'SYNAPSE | AI-ML-DS Club, IIIT Manipur';
 
-const PAGES = [...NAV, STUDENT_NAV, { to: '/profile', label: 'My profile' }, { to: '/privacy', label: 'Privacy policy' }];
+const PAGES = [...NAV, ...MORE_NAV, { to: '/profile', label: 'My profile' }, { to: '/privacy', label: 'Privacy policy' }];
 
 const titleFor = (pathname) => {
   const slug = pathname.match(/^\/leaderboard\/([^/]+)/)?.[1];

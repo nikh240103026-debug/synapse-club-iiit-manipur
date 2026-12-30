@@ -49,6 +49,19 @@ Events are workshops, hackathons and talks that students register for. Regular c
 - Visitors see how many seats are left, never who registered.
 - Existing editors and admins do not get this by themselves. An owner ticks **Run events** for them under **Team and access**.
 
+## Showcase
+
+Finished student projects on `/showcase`, and on the home page once there is one.
+
+1. A student sends a project from their profile. It waits under **Showcase**, and the overview shows how many are waiting.
+2. Open it, try its links, correct the text if needed and add a picture. Tick **Team pick** to show it first.
+3. Approve it, or decline it with a reply. The student gets the decision as a message on the site.
+
+- Anyone with **Change website content** can do this.
+- If a student changes an approved project, it leaves the showcase until it is approved again.
+- **Add project** adds one for someone without an account, such as an alumnus. Ask them first.
+- A project goes when its student deletes their account, and is hidden while they are suspended.
+
 ## Good to know
 
 - The database checks access on every request. The browser only hides what someone cannot use.

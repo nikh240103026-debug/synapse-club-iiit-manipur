@@ -4,13 +4,13 @@ import { Menu, Search, ShieldCheck, UserRound, X } from 'lucide-react';
 import Logo from './Logo';
 import CommandPalette from './CommandPalette';
 import { useAccess } from '../lib/access';
-import { NAV, STUDENT_NAV } from '../lib/links';
+import { MORE_NAV, NAV, SHOWCASE_NAV, STUDENT_NAV } from '../lib/links';
 import { REGIONS } from '../lib/regions';
 import { LIFECYCLE } from '../lib/lifecycle';
 
 const HOME = { color: '#15122e', on: '#ffffff' };
 const STUDENTS = REGIONS.leaderboard;
-const EXTRA = { [STUDENT_NAV.to]: STUDENTS, [LIFECYCLE.to]: LIFECYCLE };
+const EXTRA = { [STUDENT_NAV.to]: STUDENTS, [SHOWCASE_NAV.to]: REGIONS.programmes, [LIFECYCLE.to]: LIFECYCLE };
 const toneOf = (to) => EXTRA[to] ?? REGIONS[to.slice(1)] ?? HOME;
 
 const Navbar = () => {
@@ -112,7 +112,7 @@ const Navbar = () => {
       {menuOpen && (
         <nav id="mobile-menu" aria-label="Main" className="h-[calc(100dvh-5rem)] overflow-y-auto overscroll-contain bg-paper min-[78rem]:hidden">
           <ul className="wrap animate-rise space-y-2 py-2">
-            {[...NAV, STUDENT_NAV].map((item) => (
+            {[...NAV, ...MORE_NAV].map((item) => (
               <li key={item.to}>
                 <NavLink
                   to={item.to}

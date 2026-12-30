@@ -5,6 +5,7 @@ import MyEvents from '../components/student/MyEvents';
 import Messages from '../components/student/Messages';
 import Projects from '../components/student/Projects';
 import { Strength } from '../components/student/ProfileCard';
+import MyShowcase from '../components/student/MyShowcase';
 import Settings from '../components/student/Settings';
 import SignIn from '../components/student/SignIn';
 import SkillTests from '../components/student/SkillTests';
@@ -46,6 +47,7 @@ const Dashboard = ({ student, reload }) => {
       )}
       <Strength student={student} />
       <section className="tile bg-mint"><Projects student={student} onChange={reload} /></section>
+      <MyShowcase name={student.name} />
       <section className="tile bg-sun"><SkillTests tests={student.tests} nextTest={student.nextTest} onChange={reload} /></section>
       <MyEvents />
       <Attendance />
