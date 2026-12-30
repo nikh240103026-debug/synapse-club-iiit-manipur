@@ -20,6 +20,8 @@ The first owner is set near the start of the admin section in `schema.sql`. That
 | Admin | Also edits, suspends and deletes students, gives access, and reads the log. |
 | Owner | Everything, always. |
 
+To add people, use **Add to team** beside a name under **Students**, or tick several and add them together. You can also use **Add someone** under **Team and access**, which takes an email for someone who has not signed in yet. If a student's name matches the core team on the public Team page, their designation is filled in. Check that it is the same person before you save.
+
 The boxes under a level can be changed for each person. Nobody below owner can act on someone at their own level or above, or give access they do not have. There is always at least one owner.
 
 ## Attendance

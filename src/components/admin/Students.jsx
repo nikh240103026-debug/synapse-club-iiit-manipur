@@ -1,11 +1,13 @@
 import { useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
-import { Download, MessageSquare } from 'lucide-react';
-import { can } from '../../lib/access';
-import { saveCsv, useLoad } from '../../lib/admin';
+import { Download, MessageSquare, ShieldCheck } from 'lucide-react';
+import { can, refreshAccess } from '../../lib/access';
+import { ACCESS_LEVELS, saveCsv, useLoad } from '../../lib/admin';
 import { onDay } from '../../lib/dates';
 import { LEVELS, SKILLS, levelOf } from '../../lib/students';
+import { mayManage } from '../../lib/teamRoles';
 import LevelTag from '../student/LevelTag';
+import MemberForm from './MemberForm';
 import { Tag, Title, Waiting, dark, input, plain } from './ui';
 
 const PAGE = 25;
@@ -43,6 +45,8 @@ const Students = ({ team }) => {
   const { data, error, reload } = useLoad('admin_students');
   const [params, setParams] = useSearchParams();
   const [picked, setPicked] = useState(() => new Set());
+  const [adding, setAdding] = useState(null); // students whose place on the team is being set
+  const [message, setMessage] = useState(null);
   const navigate = useNavigate();
   if (!data) return <><Title>Students</Title><Waiting error={error} retry={reload} /></>;
 
@@ -73,6 +77,15 @@ const Students = ({ team }) => {
     ids.forEach((id) => (on ? next.add(id) : next.delete(id)));
     return next;
   });
+  const givesAccess = can(team, 'team');
+  const open = (students) => { setMessage(null); setAdding(students); };
+  const close = () => { setAdding(null); reload(); };
+  const added = (text) => {
+    setMessage(text);
+    setPicked(new Set());
+    close();
+    refreshAccess(); // your own designation may have changed
+  };
   const allPicked = rows.length > 0 && chosen.length === rows.length;
 
   return (
@@ -86,6 +99,11 @@ const Students = ({ team }) => {
                 <MessageSquare size={17} /> Message {chosen.length || 'selected'}
               </button>
             )}
+            {givesAccess && (
+              <button type="button" className={plain} disabled={!chosen.length} onClick={() => open(chosen)}>
+                <ShieldCheck size={17} /> Add {chosen.length || 'selected'} to team
+              </button>
+            )}
             <button type="button" className={plain} disabled={!rows.length} onClick={() => exportRows(chosen.length ? chosen : rows)}>
               <Download size={17} /> Export {chosen.length || 'all'}
             </button>
@@ -94,6 +112,7 @@ const Students = ({ team }) => {
       >
         Students
       </Title>
+      <p role="status" className="mb-4 font-semibold empty:hidden">{message}</p>
       <div className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-[2fr_1fr_1fr_1fr_1.2fr_1.1fr]">
         <label className="col-span-2 text-sm font-semibold md:col-span-3 xl:col-span-1">Search
           <input type="search" placeholder="Name, email, GitHub or designation" value={get('q')} onChange={(e) => set('q', e.target.value)} className={input} />
@@ -111,7 +130,7 @@ const Students = ({ team }) => {
             <tr className="border-b border-edge">
               <th className="w-11"><label className="flex h-11 w-11 items-center justify-center"><input type="checkbox" aria-label={`Select all ${rows.length} students in this list`} checked={allPicked} onChange={(e) => pick(rows.map((s) => s.id), e.target.checked)} className="h-5 w-5 accent-cobalt" /></label></th>
               <th className="px-2 font-medium">Student</th><th className="px-2 font-medium">Branch, year</th><th className="px-2 font-medium">Level</th>
-              <th className="px-2 text-right font-medium">Strength</th><th className="px-2 text-right font-medium">Commits</th><th className="px-2 font-medium">Last seen</th>
+              <th className="px-2 text-right font-medium">Strength</th><th className="px-2 text-right font-medium">Commits</th><th className="px-2 font-medium">Last seen</th>{givesAccess && <th className="px-2 font-medium">Team</th>}
             </tr>
           </thead>
           <tbody>
@@ -121,13 +140,18 @@ const Students = ({ team }) => {
                 <td className="max-w-72 px-2 py-3">
                   <Link to={`/admin/students/${s.id}`} className="block break-words font-semibold underline-offset-4 hover:underline">{s.name}</Link>
                   <span className="block truncate text-sm text-muted">{s.email}</span>
-                  {(s.designation || s.suspended) && <span className="mt-1 flex flex-wrap gap-1">{s.designation && <Tag className="bg-sun">{s.designation}</Tag>}{s.suspended && <Tag className="bg-coral">Suspended</Tag>}</span>}
+                  {(s.designation || s.suspended) && <span className="mt-1 flex flex-wrap gap-1">{s.designation && <Tag className="bg-sun">{s.designation}</Tag>}{s.designation && s.level > 0 && <Tag>{ACCESS_LEVELS[s.level].name}</Tag>}{s.suspended && <Tag className="bg-coral">Suspended</Tag>}</span>}
                 </td>
                 <td className="px-2">{[s.branch, s.batch].filter(Boolean).join(', ') || <span className="text-muted">Not given</span>}</td>
                 <td className="px-2"><LevelTag strength={s.strength} className="text-sm" /></td>
                 <td className="px-2 text-right font-semibold tabular-nums">{s.strength}</td>
                 <td className="px-2 text-right tabular-nums">{s.counted}</td>
                 <td className="whitespace-nowrap px-2">{onDay(s.seenAt)}</td>
+                {givesAccess && (
+                  <td className="whitespace-nowrap px-2">
+                    {mayManage(team, s.email, s.level) && <button type="button" className="min-h-11 font-semibold underline underline-offset-4" aria-label={`${s.level === null ? 'Add' : 'Change access for'} ${s.name}${s.level === null ? ' to the team' : ''}`} onClick={() => open([s])}>{s.level === null ? 'Add to team' : 'Change access'}</button>}
+                  </td>
+                )}
               </tr>
             ))}
           </tbody>
@@ -141,6 +165,7 @@ const Students = ({ team }) => {
           <button type="button" className={plain} disabled={page === pages} onClick={() => set('page', `${page + 1}`)}>Next</button>
         </div>
       )}
+      {adding && <MemberForm team={team} people={adding} onDone={added} onClose={close} />}
     </>
   );
 };

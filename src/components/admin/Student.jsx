@@ -1,13 +1,15 @@
 import { useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
-import { ArrowLeft, ExternalLink, Mail } from 'lucide-react';
-import { can } from '../../lib/access';
+import { ArrowLeft, ExternalLink, Mail, ShieldCheck } from 'lucide-react';
+import { can, refreshAccess } from '../../lib/access';
 import { useAction, useLoad } from '../../lib/admin';
 import { atTime, onDay } from '../../lib/dates';
 import { PARTS, SKILLS } from '../../lib/students';
 import { call } from '../../lib/supabase';
+import { mayManage } from '../../lib/teamRoles';
 import LevelTag from '../student/LevelTag';
 import { Activity } from '../student/ProfileCard';
+import MemberForm from './MemberForm';
 import Thread from './Thread';
 import { ClassList } from '../student/Attendance';
 import { Bars, Dialog, Tag, Waiting, danger, dark, input, plain } from './ui';
@@ -200,6 +202,7 @@ const Student = ({ team }) => {
   const { id } = useParams();
   const { data: student, error, reload } = useLoad('admin_student', { p_user: id });
   const [tab, setTab] = useState('work');
+  const [adding, setAdding] = useState(false);
   const { message, run } = useAction();
   const back = <Link to="/admin/students" className="link"><ArrowLeft size={18} /> All students</Link>;
   if (!student) return <>{back}<Waiting error={error} retry={reload} /></>;
@@ -235,8 +238,10 @@ const Student = ({ team }) => {
           <a href={`mailto:${student.email}`} className="link break-all"><Mail size={17} /> Email</a>
           {student.github && <a href={`https://github.com/${student.github}`} target="_blank" rel="noopener noreferrer" className="link">GitHub <ExternalLink size={16} /></a>}
           {student.isPublic && !student.suspendedAt && <Link to={`/students/${student.handle}`} className="link">Public page</Link>}
+          {can(team, 'team') && mayManage(team, student.email, student.level) && <button type="button" className="link" onClick={() => setAdding(true)}><ShieldCheck size={17} /> {student.level === null ? 'Add to team' : 'Change access'}</button>}
         </div>
       </header>
+      {adding && <MemberForm team={team} people={[student]} onClose={() => setAdding(false)} onDone={(text) => { setAdding(false); run(async () => { await reload(); refreshAccess(); return text; }); }} />}
       {student.suspendedAt && <p className="mb-6 rounded-2xl bg-coral px-5 py-3">Suspended on {onDay(student.suspendedAt)}: {student.suspendedReason}</p>}
       {own && <p className="mb-6 rounded-2xl bg-surface px-5 py-3">This is you. Change your details on <Link to="/profile" className="underline">your profile page</Link>.</p>}
       {above && <p className="mb-6 rounded-2xl bg-surface px-5 py-3">This person has the same or higher access than you, so you cannot change their account.</p>}
