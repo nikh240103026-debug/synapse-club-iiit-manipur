@@ -2,14 +2,15 @@ import { Link, useParams } from 'react-router-dom';
 import { ArrowLeft } from 'lucide-react';
 import PageHeader from '../components/PageHeader';
 import EventCard from '../components/student/EventCard';
-import { isOver, useEvents } from '../lib/events';
+import TeamFinder from '../components/student/TeamFinder';
+import { findsTeams, isOver, useEvents } from '../lib/events';
 
 const One = ({ id, events, reload }) => {
   const event = events.find((e) => e.id === id);
   return (
     <div className="mx-auto min-h-[60vh] max-w-[86rem] px-2 pt-2 sm:px-3">
       <Link to="/events" className="link mb-3 ml-3"><ArrowLeft size={18} /> All events</Link>
-      {event ? <EventCard event={event} onChange={reload} alone /> : (
+      {event ? <><EventCard event={event} onChange={reload} alone />{findsTeams(event) && <TeamFinder event={event} />}</> : (
         <div className="tile bg-surface">
           <h1 className="h2">This event is over or does not exist</h1>
           <p className="mt-3 text-lg">See what is coming up under All events.</p>

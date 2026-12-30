@@ -9,6 +9,8 @@ export const useEvents = () => {
 export const isOver = (e) => new Date(e.endsAt) <= new Date();
 export const hasStarted = (e) => new Date(e.startsAt) <= new Date();
 export const isClosed = (e) => new Date(e.closesAt) <= new Date();
+/** Students can look for teammates while they can still register. */
+export const findsTeams = (e) => e.asksTeam && e.state === 'open' && !isClosed(e);
 export const isFull = (e) => e.seats !== null && e.taken >= e.seats;
 
 const format = (options) => new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Kolkata', ...options });

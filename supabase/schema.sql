@@ -483,6 +483,27 @@ create table if not exists private.showcase (
 );
 create index if not exists showcase_user on private.showcase (user_id);
 
+-- Students looking for teammates for a team event, and the replies to their posts.
+create table if not exists private.team_posts (
+  id uuid primary key default gen_random_uuid(),
+  event_id uuid not null references private.signup_events (id) on delete cascade,
+  user_id uuid not null references private.profiles (id) on delete cascade,
+  has_team boolean not null,
+  skills text not null check (char_length(skills) between 1 and 120),
+  about text not null default '' check (char_length(about) <= 300),
+  posted_at timestamptz not null default clock_timestamp(),
+  unique (event_id, user_id)
+);
+create table if not exists private.team_replies (
+  post_id uuid not null references private.team_posts (id) on delete cascade,
+  user_id uuid not null references private.profiles (id) on delete cascade,
+  note text not null check (char_length(note) between 1 and 300),
+  sent_at timestamptz not null default clock_timestamp(),
+  primary key (post_id, user_id)
+);
+
+alter table private.team_posts enable row level security;
+alter table private.team_replies enable row level security;
 alter table private.showcase enable row level security;
 alter table private.signup_events enable row level security;
 alter table private.registrations enable row level security;
@@ -646,6 +667,90 @@ begin
     raise exception 'This event has already started.';
   end if;
   delete from private.registrations where event_id = p_event and user_id = v_me;
+end $$;
+
+-- Team finder -------------------------------------------------------------------------------------
+
+-- Stops posts and replies unless the event takes teams and registration is open.
+create or replace function private.need_team_event(p_event uuid) returns private.signup_events
+language plpgsql stable security definer set search_path = '' as $$
+declare e private.signup_events;
+begin
+  select * into e from private.signup_events where id = p_event;
+  if e.id is null or e.state <> 'open' or not e.asks_team or e.closes_at <= now() then
+    raise exception 'The team finder is closed for this event.';
+  end if;
+  return e;
+end $$;
+
+-- Whether the student may remove other people's posts.
+create or replace function private.runs_events(p_user uuid) returns boolean
+language sql stable security definer set search_path = '' as $$
+  select coalesce((select level = 4 or (level > 0 and 'events' = any (access)) from private.staff_of(p_user)), false);
+$$;
+
+-- For signed-in students. Emails appear only in "replies", which only the author of a post gets.
+create or replace function public.team_board(p_event uuid) returns jsonb
+language plpgsql security definer set search_path = '' as $$
+declare v_me uuid := private.me(); e private.signup_events := private.need_team_event(p_event);
+begin
+  return jsonb_build_object('canRemove', private.runs_events(v_me), 'posts', (
+    select coalesce(jsonb_agg(jsonb_build_object('id', t.id, 'name', p.name, 'branch', p.branch, 'batch', p.batch,
+        'handle', case when p.is_public then p.handle end, 'hasTeam', t.has_team, 'skills', t.skills, 'about', t.about, 'mine', t.user_id = v_me,
+        'asked', exists (select 1 from private.team_replies r where r.post_id = t.id and r.user_id = v_me),
+        'replies', case when t.user_id = v_me then (
+          select coalesce(jsonb_agg(jsonb_build_object('name', q.name, 'branch', q.branch, 'batch', q.batch, 'email', u.email, 'note', r.note)
+            order by r.sent_at), '[]')
+          from private.team_replies r join private.profiles q on q.id = r.user_id join auth.users u on u.id = q.id
+          where r.post_id = t.id and q.suspended_at is null) end) order by t.posted_at desc), '[]')
+    from private.team_posts t join private.profiles p on p.id = t.user_id where t.event_id = e.id and p.suspended_at is null));
+end $$;
+
+-- Adds the student's post, or changes it.
+create or replace function public.team_post(p_event uuid, p_has_team boolean, p_skills text, p_about text) returns void
+language plpgsql security definer set search_path = '' as $$
+declare v_me uuid := private.me(); e private.signup_events := private.need_team_event(p_event);
+begin
+  if char_length(trim(coalesce(p_skills, ''))) not between 1 and 120 then raise exception 'Enter skills in up to 120 characters.'; end if;
+  if char_length(trim(coalesce(p_about, ''))) > 300 then raise exception 'Keep the rest under 300 characters.'; end if;
+  insert into private.team_posts (event_id, user_id, has_team, skills, about)
+    values (e.id, v_me, coalesce(p_has_team, false), trim(p_skills), trim(coalesce(p_about, '')))
+    on conflict (event_id, user_id) do update set has_team = excluded.has_team, skills = excluded.skills, about = excluded.about;
+end $$;
+
+-- Removes the student's own post, or anyone's for the team members who run events.
+create or replace function public.team_unpost(p_id uuid) returns void
+language plpgsql security definer set search_path = '' as $$
+declare v_me uuid := private.me(); t private.team_posts; v_title text;
+begin
+  select * into t from private.team_posts where id = p_id;
+  if t.id is null then return; end if;
+  if t.user_id <> v_me then
+    if not private.runs_events(v_me) then raise exception 'You can only remove your own post.'; end if;
+    select title into v_title from private.signup_events where id = t.event_id;
+    perform private.log(private.staff_of(v_me), 'Removed team finder post', (select lower(email) from auth.users where id = t.user_id), t.user_id, v_title);
+  end if;
+  delete from private.team_posts where id = p_id;
+end $$;
+
+-- Shares the student's name, email and note with the author of a post, who also gets a message about it.
+create or replace function public.team_reply(p_id uuid, p_note text) returns void
+language plpgsql security definer set search_path = '' as $$
+declare v_me uuid := private.me(); t private.team_posts; e private.signup_events;
+begin
+  perform 1 from private.profiles where id = v_me for update; -- one reply at a time
+  select * into t from private.team_posts where id = p_id;
+  if t.id is null then raise exception 'This post was removed.'; end if;
+  e := private.need_team_event(t.event_id);
+  if t.user_id = v_me then raise exception 'This is your own post.'; end if;
+  if char_length(trim(coalesce(p_note, ''))) not between 1 and 300 then raise exception 'Write a message of up to 300 characters.'; end if;
+  if (select count(*) from private.team_replies where user_id = v_me and sent_at > now() - interval '1 day') >= 10 then
+    raise exception 'You can reply to ten posts a day. Try again tomorrow.';
+  end if;
+  insert into private.team_replies (post_id, user_id, note) values (t.id, v_me, trim(p_note)) on conflict do nothing;
+  if not found then return; end if;
+  insert into private.messages (user_id, from_team, sender, is_group, body) values (t.user_id, true, 'Team finder', true,
+    (select name from private.profiles where id = v_me) || ' replied to your team finder post for ' || e.title || '. Open the event page to see their message and email.');
 end $$;
 
 -- Project showcase --------------------------------------------------------------------------------
@@ -1298,6 +1403,7 @@ begin
     'my_attendance()', 'admin_attendance()', 'admin_register(date)', 'admin_save_register(date, text, uuid[], uuid[], timestamptz)',
     'admin_clear_register(date, timestamptz)', 'event_list()', 'event_register(uuid, text)', 'event_leave(uuid)', 'admin_events()',
     'admin_event(uuid)', 'admin_save_event(uuid, jsonb, timestamptz)', 'admin_delete_event(uuid)', 'admin_remove_registration(uuid, uuid)',
+    'team_board(uuid)', 'team_post(uuid, boolean, text, text)', 'team_unpost(uuid)', 'team_reply(uuid, text)',
     'showcase_list()', 'my_showcase()', 'showcase_send(uuid, jsonb)', 'showcase_withdraw(uuid)', 'admin_showcase()',
     'admin_save_showcase(uuid, jsonb, timestamptz)', 'admin_delete_showcase(uuid)'] loop
     execute format('revoke execute on function public.%s from public, anon, authenticated, service_role', f);

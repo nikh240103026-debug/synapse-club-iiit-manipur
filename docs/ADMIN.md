@@ -45,6 +45,7 @@ Events are workshops, hackathons and talks that students register for. Regular c
 - Students need a college account to register. They can cancel until the event starts, which frees the seat.
 - For a team event, tick **Ask for a team name**. Each member registers separately with the same name.
 - An event students have registered for cannot go back to a draft. Set it to **Cancelled** instead, and message them: a cancellation is shown on the site but not sent.
+- A team event also gets a **team finder** on its page until registration closes. Signed-in students post what they need, and a reply shares the sender's college email with the author. If you run events, you can remove any post there.
 - Deleting an event also deletes its list. Export it first if you need it.
 - Visitors see how many seats are left, never who registered.
 - Existing editors and admins do not get this by themselves. An owner ticks **Run events** for them under **Team and access**.

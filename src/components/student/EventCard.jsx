@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Check, Clock, MapPin } from 'lucide-react';
 import { useAccess } from '../../lib/access';
-import { closesOf, hasStarted, isClosed, isFull, statusOf, whenOf } from '../../lib/events';
+import { closesOf, findsTeams, hasStarted, isClosed, isFull, statusOf, whenOf } from '../../lib/events';
 import { call } from '../../lib/supabase';
 
 const field = 'mt-1 block min-h-13 w-full rounded-2xl border-2 border-edge bg-white px-4 font-normal';
@@ -77,6 +77,7 @@ const EventCard = ({ event, onChange, alone = false }) => {
       {event.about && <p className="mt-4 max-w-3xl whitespace-pre-line [overflow-wrap:anywhere]">{event.about}</p>}
       {event.state === 'open' && !isClosed(event) && <p className="mt-4 text-muted">Register by {closesOf(event)} IST.</p>}
       <Registration event={event} onChange={onChange} />
+      {!alone && findsTeams(event) && <Link to={`/events/${event.id}#team`} className="link mt-2">Find teammates</Link>}
     </article>
   );
 };
