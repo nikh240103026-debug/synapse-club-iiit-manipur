@@ -81,7 +81,10 @@ const HackathonDetails = () => {
       {photos.length > 0 && (
         <section className="pb-16 md:pb-24">
           <div className="wrap">
-            <h2 className="h2">Gallery</h2>
+            <div className="flex flex-wrap items-end justify-between gap-4">
+              <h2 className="h2">Gallery</h2>
+              <Link to="/gallery" className="link">All event photos</Link>
+            </div>
             <ul className="mt-10 grid grid-cols-2 gap-3 md:grid-cols-4">
               {event.images.map((src, i) => (
                 <li key={src} className={isLarge(i) ? 'col-span-2 row-span-2' : isWide(i, event.images.length) ? 'md:col-span-2' : ''}>

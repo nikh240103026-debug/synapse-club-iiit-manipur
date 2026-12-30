@@ -72,6 +72,7 @@ Finished student projects on `/showcase`, and on the home page once there is one
 - Messages appear on the student's profile page. No email is sent.
 - Pages opened by signed-in students are kept for 180 days. Visitors without an account are not recorded. The privacy page says this, so change it if you change what is recorded.
 - Published content takes effect the next time someone opens the site. The last 50 versions of each part are kept, and the panel lists the latest 20.
+- Photos on `/gallery` come from **Website**, then **Event pages**: add them to an event's **Photos**, several at once if you like. Large photos are made smaller as they upload.
 - Uploads go to the public `site` bucket in Supabase Storage: JPG, PNG, WebP or PDF, up to 10 MB. Anyone with the link can open them.
 - The activity log cannot be changed from the panel. Someone with access to the Supabase project can still change it.
 

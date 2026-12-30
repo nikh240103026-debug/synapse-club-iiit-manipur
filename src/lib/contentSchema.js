@@ -67,7 +67,7 @@ export const SCHEMAS = {
       participants: text('Participants', { hint: 'A number, or words such as 28 teams' }),
       winners: list('Winners', 'winner', { name: text('Name'), rank: number('Place', { min: 1 }), prize: text('Prize', { required: false, hint: 'Write PENDING if it is not decided' }) }),
       judges: lines('Jury'), prizes: lines('Bounties'),
-      images: lines('Photos', { links: true, upload: 'image/jpeg,image/png,image/webp' }),
+      images: lines('Photos', { links: true, hint: 'These also appear on the photos page. Make sure the people in them agree.', upload: 'image/jpeg,image/png,image/webp' }),
     }),
     page: '/leaderboard?tab=past-winners', about: 'A page for each event, with winners, jury and photos.',
   },

@@ -28,7 +28,7 @@ const Lightbox = ({ items, index, onChange, onClose }) => {
         if (e.key === 'ArrowRight') go(1);
         if (e.key === 'ArrowLeft') go(-1);
       }}
-      className="max-h-none max-w-[calc(100vw-1rem)] p-2 bg-transparent text-ink"
+      className="max-h-none max-w-[calc(100vw-1rem)] rounded-3xl bg-white p-3 text-ink"
     >
       <img key={item.src} src={item.src} alt={item.alt} className="mx-auto max-h-[76dvh] w-auto max-w-full rounded-2xl object-contain" />
       <div className="mt-4 flex items-center justify-between gap-6">

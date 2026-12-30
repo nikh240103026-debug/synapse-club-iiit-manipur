@@ -8,18 +8,33 @@ let lastKey = 0;
 const newKey = () => (lastKey += 1);
 const icon = 'flex h-11 w-11 shrink-0 items-center justify-center rounded-xl enabled:hover:bg-line disabled:opacity-30';
 
-const UploadButton = ({ accept, onDone }) => {
+/** `onDone` gets the address of the uploaded file, or a list of them with `multiple`. */
+const UploadButton = ({ accept, onDone, multiple = false }) => {
   const { busy, message, run } = useAction();
   const pick = (e) => {
-    const file = e.target.files[0];
+    const files = [...e.target.files];
     e.target.value = '';
-    if (file) run(async () => { onDone(await upload(file)); });
+    if (!files.length) return;
+    run(async () => {
+      if (!multiple) {
+        onDone(await upload(files[0]));
+        return;
+      }
+      const done = [];
+      try {
+        for (const file of files) done.push(await upload(file));
+      } catch (err) {
+        throw new Error(`${done.length} of ${files.length} uploaded. ${err.message}`, { cause: err });
+      } finally {
+        if (done.length) onDone(done); // keep what was uploaded before a failure
+      }
+    });
   };
   return (
     <>
       <label className={`${plain} mt-2 cursor-pointer text-base focus-within:outline-3 focus-within:outline-ink hover:bg-line`}>
-        <Upload size={17} /> {busy ? 'Uploading' : 'Upload a file'}
-        <input type="file" accept={accept} disabled={busy} onChange={pick} className="sr-only" />
+        <Upload size={17} /> {busy ? 'Uploading' : multiple ? 'Upload files' : 'Upload a file'}
+        <input type="file" accept={accept} multiple={multiple} disabled={busy} onChange={pick} className="sr-only" />
       </label>
       {message && <span role="alert" className="ml-3">{message}</span>}
     </>
@@ -133,7 +148,8 @@ const LinesField = ({ schema, value, onChange }) => {
       <label className="font-semibold">{schema.label} <span className="font-normal text-muted">one per line</span>
         <textarea rows={Math.min(10, Math.max(3, value.length + 1))} value={text} onChange={(e) => set(e.target.value)} className={input} />
       </label>
-      {schema.upload && <UploadButton accept={schema.upload} onDone={(url) => set([...value, url].join('\n'))} />}
+      {schema.hint && <p className="mt-1 text-sm text-muted">{schema.hint}</p>}
+      {schema.upload && <UploadButton multiple accept={schema.upload} onDone={(urls) => set([...value, ...urls].join('\n'))} />}
     </div>
   );
 };

@@ -4,13 +4,13 @@ import { Menu, Search, ShieldCheck, UserRound, X } from 'lucide-react';
 import Logo from './Logo';
 import CommandPalette from './CommandPalette';
 import { useAccess } from '../lib/access';
-import { MORE_NAV, NAV, SHOWCASE_NAV, STUDENT_NAV } from '../lib/links';
+import { GALLERY_NAV, MORE_NAV, NAV, SHOWCASE_NAV, STUDENT_NAV } from '../lib/links';
 import { REGIONS } from '../lib/regions';
 import { LIFECYCLE } from '../lib/lifecycle';
 
 const HOME = { color: '#15122e', on: '#ffffff' };
 const STUDENTS = REGIONS.leaderboard;
-const EXTRA = { [STUDENT_NAV.to]: STUDENTS, [SHOWCASE_NAV.to]: REGIONS.programmes, [LIFECYCLE.to]: LIFECYCLE };
+const EXTRA = { [STUDENT_NAV.to]: STUDENTS, [SHOWCASE_NAV.to]: REGIONS.programmes, [GALLERY_NAV.to]: REGIONS.events, [LIFECYCLE.to]: LIFECYCLE };
 const toneOf = (to) => EXTRA[to] ?? REGIONS[to.slice(1)] ?? HOME;
 
 const Navbar = () => {

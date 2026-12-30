@@ -44,7 +44,7 @@ const Events = () => {
             <p className="mt-3 text-lg">New ones appear here. Club classes are on the <Link to="/calendar" className="link">calendar</Link></p>
           </div>
         )}
-        <p className="px-4 py-4"><Link to="/leaderboard?tab=past-winners" className="link">Past events and winners</Link></p>
+        <p className="flex flex-wrap gap-x-8 px-4 py-4"><Link to="/leaderboard?tab=past-winners" className="link">Past events and winners</Link><Link to="/gallery" className="link">Event photos</Link></p>
       </div>
     </>
   );

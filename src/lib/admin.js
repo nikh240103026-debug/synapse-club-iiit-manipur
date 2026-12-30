@@ -95,7 +95,23 @@ export const useUnsaved = (dirty) => {
   }, [dirty]);
 };
 
-export const upload = async (file) => {
+/** Saves pictures again, small enough for phones. This also drops hidden details such as where a photo was taken. */
+const shrink = async (file) => {
+  const LONGEST = 1920;
+  if (!file.type.startsWith('image/')) return file;
+  const image = await createImageBitmap(file).catch(() => null);
+  if (!image) throw new Error(`${file.name} could not be read as a picture.`);
+  const scale = Math.min(1, LONGEST / Math.max(image.width, image.height));
+  const canvas = Object.assign(document.createElement('canvas'), { width: Math.round(image.width * scale), height: Math.round(image.height * scale) });
+  canvas.getContext('2d').drawImage(image, 0, 0, canvas.width, canvas.height);
+  // Browsers that cannot write WebP use JPEG, or PNG where the picture may be see-through.
+  const save = (type) => new Promise((resolve) => { canvas.toBlob(resolve, type, 0.85); });
+  const webp = await save('image/webp');
+  return webp?.type === 'image/webp' ? webp : save(file.type === 'image/jpeg' ? 'image/jpeg' : 'image/png');
+};
+
+export const upload = async (original) => {
+  const file = await shrink(original);
   if (file.size > 10 * 1024 * 1024) throw new Error('Choose a file under 10 MB.');
   const extension = { 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp', 'application/pdf': 'pdf' }[file.type];
   if (!extension) throw new Error('Choose a JPG, PNG, WebP or PDF file.');
