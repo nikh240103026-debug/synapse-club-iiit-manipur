@@ -10,6 +10,7 @@ import SmartLink from '../components/SmartLink';
 import SpikeTrain from '../components/SpikeTrain';
 import { nextSession, formatDate, todayISO, sessions, planningNote } from '../lib/schedule';
 import { isClosed, isOver, statusOf, useEvents, whenOf } from '../lib/events';
+import { useAccess } from '../lib/access';
 import { usePublicList } from '../lib/publicData';
 import { sized } from '../lib/images';
 import { hasLink, NOTES_URL, participantsOf } from '../lib/links';
@@ -26,24 +27,27 @@ const hero = featured && (featuredSlug === '24-AI' && featured.images[5] ? featu
 const others = leaderboard.contests.filter((c) => c.slug !== featuredSlug).reverse();
 const winnerLine = (winner) => (winner?.toUpperCase() === 'UPCOMING' ? 'Coming up' : `Won by ${winner}`);
 
-const Hero = () => (
-  <section className="wrap grid items-center gap-x-6 gap-y-8 pb-10 pt-8 lg:min-h-[min(calc(100dvh-5rem),56rem)] lg:grid-cols-[1fr_1.12fr] lg:py-4">
-    <div className="animate-rise">
-      <h1 className="font-display text-[clamp(3.75rem,9.2vw,8.75rem)] font-extrabold leading-[0.88] tracking-[-0.04em]">
-        {site.headline}
-      </h1>
-      <p className="mt-8 max-w-md text-xl leading-snug text-muted">
-        We are <strong className="font-bold text-ink">SYNAPSE</strong>. {site.intro}
-      </p>
-      <div className="mt-8 flex flex-wrap gap-3">
-        <Link to="/resources" className="btn btn-main">Start learning <ChevronRight size={18} /></Link>
-        <Link to="/team" className="btn btn-line">Meet the team</Link>
+const Hero = () => {
+  const { signedIn } = useAccess();
+  return (
+    <section className="wrap grid items-center gap-x-6 gap-y-8 pb-10 pt-8 lg:min-h-[min(calc(100dvh-5rem),56rem)] lg:grid-cols-[1fr_1.12fr] lg:py-4">
+      <div className="animate-rise">
+        <h1 className="font-display text-[clamp(3.75rem,9.2vw,8.75rem)] font-extrabold leading-[0.88] tracking-[-0.04em]">
+          {site.headline}
+        </h1>
+        <p className="mt-8 max-w-md text-xl leading-snug text-muted">
+          We are <strong className="font-bold text-ink">SYNAPSE</strong>. {site.intro}
+        </p>
+        <div className="mt-8 flex flex-wrap gap-3">
+          <Link to="/resources" className="btn btn-main">Start learning <ChevronRight size={18} /></Link>
+          {signedIn ? <Link to="/profile" className="btn btn-line">My profile</Link> : <Link to="/join" className="btn btn-line">Join SYNAPSE</Link>}
+        </div>
+        <p className="mt-8 text-muted">Est. 2022 at IIIT Senapati, Manipur</p>
       </div>
-      <p className="mt-8 text-muted">Est. 2022 at IIIT Senapati, Manipur</p>
-    </div>
-    <Connectome className="mx-auto w-full max-w-[min(48rem,calc(100dvh-6rem))] max-lg:max-w-[40rem]" />
-  </section>
-);
+      <Connectome className="mx-auto w-full max-w-[min(48rem,calc(100dvh-6rem))] max-lg:max-w-[40rem]" />
+    </section>
+  );
+};
 
 /** Shown only while an event is open for registration. */
 const OpenEvents = () => {

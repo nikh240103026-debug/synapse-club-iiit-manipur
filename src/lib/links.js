@@ -14,7 +14,8 @@ export const NOTES_URL = content.site.notes;
 export const STUDENT_NAV = { to: '/students', label: 'Students' };
 export const SHOWCASE_NAV = { to: '/showcase', label: 'Showcase' };
 export const GALLERY_NAV = { to: '/gallery', label: 'Photos' };
-export const MORE_NAV = [SHOWCASE_NAV, GALLERY_NAV, STUDENT_NAV];
+export const JOIN_NAV = { to: '/join', label: 'Join' };
+export const MORE_NAV = [JOIN_NAV, SHOWCASE_NAV, GALLERY_NAV, STUDENT_NAV];
 
 export const NAV = [
   { to: '/', label: 'Home' },
